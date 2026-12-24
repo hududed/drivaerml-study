@@ -172,7 +172,7 @@ def table(out, scores_dir):
             pressure = result.get("pressure_rel_l2_percent")
             local = result.get("local_drag_error_counts_mean")
             pressure_mark = drag_mark = "-"
-            if name in PRESSURE_MARKS and split == "full" and on == "test":
+            if name in PRESSURE_MARKS and split in ("full", "geometry") and on == "test":
                 sign, limit = PRESSURE_MARKS[name]
                 passed = pressure <= limit if sign == "<=" else pressure < limit
                 pressure_mark = f"{sign} {limit}%: {'pass' if passed else 'FAIL'}"

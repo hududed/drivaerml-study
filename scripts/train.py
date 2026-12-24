@@ -91,8 +91,8 @@ def main():
         if changed:
             raise SystemExit(f"this run folder holds a run with different {', '.join(changed)}")
 
-    train_runs = study.tuning_runs(args.split, "train")
-    val_runs = study.tuning_runs(args.split, "val")
+    train_runs = study.training_runs(args.split, "train")
+    val_runs = study.training_runs(args.split, "val")
     if args.smoke_cars:
         train_runs, val_runs = train_runs[:args.smoke_cars], val_runs[:2]
     started = time.perf_counter()

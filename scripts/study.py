@@ -33,6 +33,36 @@ def tuning_runs(split, part, data=DATA):
     return run_numbers(manifest(data)[f"{split}_{part}"])
 
 
+def geometry_holdout(data=DATA):
+    """The 34 geometry_train cars held out for neural progress reports.
+
+    Chosen with seed 0, the trainer's own seed, as recorded in PASS_MARKS.md.
+    """
+    runs = tuning_runs("geometry", "train", data)
+    generator = torch.Generator().manual_seed(0)
+    picked = torch.randperm(len(runs), generator=generator)[:34].tolist()
+    return sorted(runs[i] for i in picked)
+
+
+def training_runs(split, part, data=DATA):
+    """Neural training and progress-report validation cars for a split.
+
+    On the geometry split, 34 of the 339 geometry_train cars are held out for
+    progress reports, leaving 305 to train on. The simple model still uses all
+    339 through tuning_runs, as recorded in PASS_MARKS.md.
+    """
+    if part not in ("train", "val"):
+        raise ValueError("only judge.py may read test cars")
+    if split != "geometry":
+        return tuning_runs(split, part, data)
+    train = tuning_runs("geometry", "train", data)
+    held = geometry_holdout(data)
+    if part == "val":
+        return held
+    kept = set(held)
+    return [n for n in train if n not in kept]
+
+
 def published_cd(runs, data=DATA):
     with open(data / "force_mom_constref_all.csv") as handle:
         table = {int(r["run"]): float(r["cd"]) for r in csv.DictReader(handle)}
