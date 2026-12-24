@@ -8,3 +8,5 @@ numpy==2.4.4
 # Needed by MeshGraphNet. torch-scatter has no prebuilt package for this machine
 # and is compiled from source, which scripts/setup.sh does in a second step.
 torch-geometric==2.8.0.post1
+# The simple model that sees only the design numbers.
+scikit-learn==1.8.0

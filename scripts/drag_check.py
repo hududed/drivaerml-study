@@ -16,48 +16,28 @@ Cd is compared with force_mom_constref_all.csv (A_ref = 2.17 m^2).
 import argparse
 import csv
 import json
-import os
 from pathlib import Path
 
-import torch
+import study
 
-U_INF = 38.889  # m/s, Ashton et al. 2024
-A_REF = 2.17  # m^2, constant reference frontal area
 LIMIT_PERCENT = 2.0
 
 
-def load(folder, name):
-    return torch.load(folder / f"{name}.pt", map_location="cpu", weights_only=True).double()
-
-
-def car_forces(folder):
-    position = load(folder, "surface_position_vtp")
-    normal = load(folder, "surface_normal_vtp")
-    area = load(folder, "surface_area_vtp").reshape(-1)
-    pressure = load(folder, "surface_pressure").reshape(-1)
-    shear = load(folder, "surface_wallshearstress")
-    points = len(area)
-    assert position.shape == normal.shape == shear.shape == (points, 3)
-    assert pressure.shape == (points,)
-    weighted = normal * area[:, None]
-    # Divergence theorem: positive when the normals point out of the car.
-    enclosed_volume = float((position * weighted).sum() / 3)
-    into_body = -1.0 if enclosed_volume > 0 else 1.0
-    dynamic = 0.5 * U_INF**2 * A_REF
-    pressure_x = into_body * pressure * weighted[:, 0] / dynamic
-    friction_x = -shear[:, 0] * area / dynamic
+def car_forces(run, data):
+    car = study.load_car(run, data)
+    pressure_x, friction_x, volume = study.drag_parts(car, car["pressure"], car["shear"])
     # Standard error of a total estimated from a random tenth of the cells.
     standard_error = float((0.9 * ((pressure_x + friction_x) ** 2).sum()).sqrt())
     pressure_cd, friction_cd = float(pressure_x.sum()), float(friction_x.sum())
-    return {"points": points, "enclosed_volume_m3": enclosed_volume,
-            "area_m2": float(area.sum()),
+    return {"points": len(car["area"]), "enclosed_volume_m3": volume,
+            "area_m2": float(car["area"].double().sum()),
             "cd_pressure": pressure_cd, "cd_friction": friction_cd,
             "cd": pressure_cd + friction_cd, "standard_error": standard_error}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=Path(os.environ.get("STUDY_DATA", "data")))
+    parser.add_argument("--data", type=Path, default=study.DATA)
     parser.add_argument("--out", type=Path, default=Path("drag_check.csv"))
     args = parser.parse_args()
 
@@ -68,7 +48,7 @@ def main():
     rows = []
     for car in cars:
         n = car["run"]
-        row = {"run": n, **car_forces(args.data / f"run_{n}")}
+        row = {"run": n, **car_forces(n, args.data)}
         row["cd_published"] = published[n]
         row["error_percent"] = 100 * (row["cd"] - published[n]) / published[n]
         row["se_percent"] = 100 * row.pop("standard_error") / published[n]

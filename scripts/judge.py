@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""The judge: the only script that reads the test cars.
+
+    judge.py simple --split full --on val|test
+    judge.py net --run-dir runs/NAME --on val|test
+    judge.py table --out results.md
+
+--on val may be run any number of times and is what tuning looks at. --on test
+runs once for each model: if the score file exists, the judge refuses.
+
+Pressure score: relative L2 error of each car's surface pressure over all its
+thinned points, averaged over cars. Drag is scored two ways:
+  - against the drag added up from the true fields on the same thinned points
+    (the main score for a model that predicts fields; the thinning blur cancels);
+  - against the published drag (the car's whole surface).
+Errors are in drag counts (0.001 of Cd). "Local" adds up the size of the error at
+every point, so that errors of opposite sign do not cancel.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+import study
+
+REPO_SCORES = Path(__file__).resolve().parent.parent / "results" / "scores"
+SIMPLE = ("gaussian-process", "random-forest")
+
+# The pass marks. PASS_MARKS.md says the same in words; neither changes after the
+# first training run.
+PRESSURE_MARKS = {"transolver": ("<=", 8.0), "meshgraphnet": ("<", 16.0)}
+
+
+def test_runs(split):
+    return study.run_numbers(study.manifest()[f"{split}_test"])
+
+
+def cars_for(split, on):
+    return test_runs(split) if on == "test" else study.tuning_runs(split, "val")
+
+
+def score_path(split, on, name):
+    return study.RUNS / "judge" / f"{split}_{on}_{name}.json"
+
+
+def refuse_second_look(split, on, name):
+    path = score_path(split, on, name)
+    if on == "test" and (path.exists() or (REPO_SCORES / path.name).exists()):
+        sys.exit(f"refused: {name} already has its one {split} test score ({path.name})")
+
+
+def save(split, on, name, result):
+    path = score_path(split, on, name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in result.items() if k != "cars"}, indent=2))
+
+
+def true_drag(car):
+    pressure, friction, _ = study.drag_parts(car, car["pressure"], car["shear"])
+    return pressure + friction
+
+
+def counts(values):
+    values = np.asarray(values) * 1000
+    return {"mean_abs": round(float(np.abs(values).mean()), 3),
+            "max_abs": round(float(np.abs(values).max()), 3),
+            "mean_signed": round(float(values.mean()), 3)}
+
+
+def drag_summary(cars):
+    return {
+        "drag_error_counts_vs_same_points": counts([c["cd"] - c["cd_points"] for c in cars]),
+        "drag_error_counts_vs_published": counts([c["cd"] - c["cd_published"] for c in cars]),
+    }
+
+
+def score_simple(split, on):
+    import simple_model
+
+    for name in SIMPLE:
+        refuse_second_look(split, on, name)
+    predictors = simple_model.fit(split)
+    runs = cars_for(split, on)
+    published = study.published_cd(runs)
+    on_points = {n: float(true_drag(study.load_car(n)).sum()) for n in runs}
+    for name, predict in predictors.items():
+        cars = [{"run": n, "cd": float(cd), "cd_points": on_points[n],
+                 "cd_published": published[n]} for n, cd in zip(runs, predict(runs))]
+        save(split, on, name, {"model": name, "split": split, "on": on,
+                               "number_of_cars": len(cars), **drag_summary(cars), "cars": cars})
+
+
+def score_net(run_dir, on):
+    import nets
+
+    device = torch.device("cuda")
+    state = torch.load(run_dir / "checkpoint.pt", map_location="cpu", weights_only=True)
+    name, split, config = state["name"], state["split"], state["config"]
+    if on == "test" and (state["epoch"] < state["epochs"] or state["smoke"]):
+        sys.exit("refused: only a finished, full run gets a test score")
+    refuse_second_look(split, on, name)
+    model = nets.build(name, config).to(device)
+    model.load_state_dict(state["model"])
+
+    cars = []
+    for n in cars_for(split, on):
+        car = study.load_car(n)
+        torch.manual_seed(n)
+        order = torch.randperm(len(car["position"]))
+        pressure, shear = nets.predict(model, car, order, config["points"], state["stats"], device)
+        back = torch.argsort(order)
+        pressure, shear = pressure[back], shear[back]
+        pressure_part, friction_part, _ = study.drag_parts(car, pressure, shear)
+        predicted, true = pressure_part + friction_part, true_drag(car)
+        cars.append({"run": n,
+                     "pressure_rel_l2": nets.relative_l2(pressure, car["pressure"]),
+                     "friction_rel_l2": nets.relative_l2(shear, car["shear"]),
+                     "cd": float(predicted.sum()), "cd_points": float(true.sum()),
+                     "cd_published": study.published_cd([n])[n],
+                     "local_drag_error": float((predicted - true).abs().sum())})
+
+    net = np.abs([c["cd"] - c["cd_points"] for c in cars])
+    local = np.array([c["local_drag_error"] for c in cars])
+    save(split, on, name, {
+        "model": name, "split": split, "on": on, "number_of_cars": len(cars),
+        "epochs": state["epoch"], "config": config,
+        "pressure_rel_l2_percent": round(100 * float(np.mean([c["pressure_rel_l2"] for c in cars])), 3),
+        "friction_rel_l2_percent": round(100 * float(np.mean([c["friction_rel_l2"] for c in cars])), 3),
+        **drag_summary(cars),
+        "local_drag_error_counts_mean": round(1000 * float(local.mean()), 3),
+        "share_of_local_error_left_in_net_percent": round(100 * float(net.sum() / local.sum()), 2),
+        "cars": cars,
+    })
+
+
+def table(out, scores_dir):
+    """Write every score found as one results table, with pass or fail."""
+    found = {}
+    for path in sorted(scores_dir.glob("*.json")):
+        result = json.loads(path.read_text())
+        found[(result["split"], result["on"], result["model"])] = result
+
+    lines = ["# Scores", "", "Written by `scripts/judge.py table` from the files in `scores/`. "
+             "Drag errors are mean absolute errors in drag counts (0.001 of Cd).", ""]
+    titles = {("full", "test"): "Main split: 50 test cars",
+              ("full", "val"): "Main split: 34 validation cars (used for tuning)",
+              ("geometry", "test"): "Out-of-range split: 97 `geometry_test` cars",
+              ("geometry", "val"): "Out-of-range split: 48 validation cars"}
+    for (split, on), title in titles.items():
+        rows = [r for (s, o, _), r in found.items() if (s, o) == (split, on)]
+        if not rows:
+            continue
+        bar = None
+        if all((split, "val", n) in found for n in SIMPLE):
+            chosen = min(SIMPLE, key=lambda n: found[(split, "val", n)]
+                         ["drag_error_counts_vs_published"]["mean_abs"])
+            if (split, on, chosen) in found:
+                bar = found[(split, on, chosen)]["drag_error_counts_vs_published"]["mean_abs"]
+        lines += [f"## {title}", "",
+                  "| Model | Pressure error | Drag, same points | Drag, published | "
+                  "Local drag error | Pressure mark | Drag mark |",
+                  "|---|---|---|---|---|---|---|"]
+        for result in rows:
+            name = result["model"]
+            same = result["drag_error_counts_vs_same_points"]["mean_abs"]
+            published = result["drag_error_counts_vs_published"]["mean_abs"]
+            pressure = result.get("pressure_rel_l2_percent")
+            local = result.get("local_drag_error_counts_mean")
+            pressure_mark = drag_mark = "-"
+            if name in PRESSURE_MARKS and split == "full" and on == "test":
+                sign, limit = PRESSURE_MARKS[name]
+                passed = pressure <= limit if sign == "<=" else pressure < limit
+                pressure_mark = f"{sign} {limit}%: {'pass' if passed else 'FAIL'}"
+                if bar is not None:
+                    drag_mark = f"below {bar:.2f}: {'pass' if same < bar else 'FAIL'}"
+            elif name in SIMPLE and bar is not None and result is found.get((split, on, chosen)):
+                drag_mark = "the bar to beat"
+            lines.append(
+                f"| {name} | {'-' if pressure is None else f'{pressure:.2f}%'} | {same:.2f} | "
+                f"{published:.2f} | {'-' if local is None else f'{local:.1f}'} | "
+                f"{pressure_mark} | {drag_mark} |")
+        lines.append("")
+    out.write_text("\n".join(lines))
+    print("\n".join(lines))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    simple = commands.add_parser("simple")
+    simple.add_argument("--split", choices=["full", "geometry"], required=True)
+    simple.add_argument("--on", choices=["val", "test"], required=True)
+    net = commands.add_parser("net")
+    net.add_argument("--run-dir", type=Path, required=True)
+    net.add_argument("--on", choices=["val", "test"], required=True)
+    tabulate = commands.add_parser("table")
+    tabulate.add_argument("--out", type=Path, required=True)
+    tabulate.add_argument("--scores", type=Path, default=study.RUNS / "judge")
+    args = parser.parse_args()
+
+    if args.command == "simple":
+        score_simple(args.split, args.on)
+    elif args.command == "net":
+        score_net(args.run_dir, args.on)
+    else:
+        table(args.out, args.scores)
+
+
+if __name__ == "__main__":
+    main()

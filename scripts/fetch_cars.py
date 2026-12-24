@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Download the surface files of a few DrivAerML cars from the thinned copy.
+"""Download the surface files of DrivAerML cars from the thinned copy.
 
-Standard library only. Re-running it skips files already present with the right
-checksum and resumes partial ones.
+By default five training cars spread over the drag range; with --all every car in
+the official split lists (484 cars, about 20 GB). Standard library only.
+Re-running it skips files already present with the right checksum and resumes
+partial ones, so it can be stopped at any time.
 """
 
 import argparse
@@ -10,7 +12,11 @@ import csv
 import hashlib
 import json
 import os
+import re
+import time
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HF = "https://huggingface.co"
@@ -37,15 +43,34 @@ CAR_FILES = [
 ]
 
 
-def get_json(url):
-    with urllib.request.urlopen(url, timeout=60) as response:
-        return json.load(response)
+def open_url(request, timeout=120):
+    """urlopen that waits out rate limits and passing network errors."""
+    for attempt in range(8):
+        try:
+            return urllib.request.urlopen(request, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            if error.code != 429 and error.code < 500:
+                raise
+            wait = error.headers.get("Retry-After", "")
+            time.sleep(int(wait) if wait.isdigit() else min(300, 10 * 2**attempt))
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            time.sleep(min(300, 10 * 2**attempt))
+    return urllib.request.urlopen(request, timeout=timeout)
 
 
-def tree(repo, rev, folder=""):
-    """Map path -> entry for one folder of a dataset repository."""
+def tree(repo, rev, folder="", recursive=False):
+    """Map path -> entry for a folder of a dataset repository, following pages."""
     suffix = f"/{folder}" if folder else ""
-    return {e["path"]: e for e in get_json(f"{HF}/api/datasets/{repo}/tree/{rev}{suffix}")}
+    url = f"{HF}/api/datasets/{repo}/tree/{rev}{suffix}"
+    if recursive:
+        url += "?recursive=true&limit=1000"
+    entries = {}
+    while url:
+        with open_url(url, timeout=60) as response:
+            entries.update({e["path"]: e for e in json.load(response)})
+            following = re.search(r'<([^>]+)>;\s*rel="next"', response.headers.get("Link", ""))
+        url = following.group(1) if following else None
+    return entries
 
 
 def sha256(path):
@@ -71,7 +96,7 @@ def download(repo, rev, path, dest, entry=None):
     request = urllib.request.Request(f"{HF}/datasets/{repo}/resolve/{rev}/{path}")
     if have:
         request.add_header("Range", f"bytes={have}-")
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with open_url(request) as response:
         mode = "ab" if response.status == 206 else "wb"
         with open(partial, mode) as handle:
             for block in iter(lambda: response.read(1 << 20), b""):
@@ -96,30 +121,65 @@ def pick_cars(data, count):
     return [drag[round(i * (len(drag) - 1) / max(count - 1, 1))][1] for i in range(count)]
 
 
+def download_retrying(*arguments):
+    """A connection that drops halfway is resumed from the partial file."""
+    for attempt in range(5):
+        try:
+            return download(*arguments)
+        except (OSError, RuntimeError):
+            if attempt == 4:
+                raise
+            time.sleep(5 * 2**attempt)
+
+
+def official_cars(data):
+    """Every car named in any official split list."""
+    manifest = json.loads((data / "splits/manifest.json").read_text())
+    names = {name for split in manifest.values() if isinstance(split, list) for name in split}
+    return sorted(int(name.split("_")[1]) for name in names)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path(os.environ.get("STUDY_DATA", "data")))
     parser.add_argument("--count", type=int, default=5)
+    parser.add_argument("--all", action="store_true", help="every car in the official splits")
+    parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
 
     original = {**tree(ORIGINAL, ORIGINAL_REV), **tree(ORIGINAL, ORIGINAL_REV, "splits")}
     for name in TABLES:
         download(ORIGINAL, ORIGINAL_REV, name, args.data / name, original.get(name))
 
-    cars = pick_cars(args.data, args.count)
-    summary = {"thinned_revision": THINNED_REV, "original_revision": ORIGINAL_REV, "cars": []}
-    for n in cars:
-        run = f"run_{n}"
-        listing = tree(THINNED, THINNED_REV, run)
+    if args.all:
+        cars, record = official_cars(args.data), args.data / "all_cars.json"
+        listing = tree(THINNED, THINNED_REV, recursive=True)
+    else:
+        cars, record = pick_cars(args.data, args.count), args.data / "cars.json"
+        listing = {}
+        for n in cars:
+            listing.update(tree(THINNED, THINNED_REV, f"run_{n}"))
+
+    def fetch(n):
         sizes = {}
         for template in CAR_FILES:
             name = template.format(n=n)
-            path = f"{run}/{name}"
-            download(THINNED, THINNED_REV, path, args.data / path, listing[path])
+            path = f"run_{n}/{name}"
+            download_retrying(THINNED, THINNED_REV, path, args.data / path, listing[path])
             sizes[name] = listing[path]["size"]
-        summary["cars"].append({"run": n, "bytes": sum(sizes.values()), "files": sizes})
-        print(f"{run}: {sum(sizes.values()) / 1e6:.1f} MB", flush=True)
-    (args.data / "cars.json").write_text(json.dumps(summary, indent=2) + "\n")
+        return {"run": n, "bytes": sum(sizes.values()), "files": sizes}
+
+    started = time.monotonic()
+    summary = {"thinned_revision": THINNED_REV, "original_revision": ORIGINAL_REV, "cars": []}
+    with ThreadPoolExecutor(args.workers if args.all else 1) as pool:
+        for car in pool.map(fetch, cars):
+            summary["cars"].append(car)
+            done = len(summary["cars"])
+            print(f"{done}/{len(cars)} run_{car['run']}: {car['bytes'] / 1e6:.1f} MB "
+                  f"({time.monotonic() - started:.0f} s)", flush=True)
+    record.write_text(json.dumps(summary, indent=2) + "\n")
+    total = sum(car["bytes"] for car in summary["cars"])
+    print(f"done: {len(cars)} cars, {total / 1e9:.2f} GB")
 
 
 if __name__ == "__main__":
