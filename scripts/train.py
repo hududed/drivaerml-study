@@ -196,6 +196,8 @@ def main():
     state_word = "finished" if step == total else "stopped"
     print(f"{state_word} at step {step}/{total} after {spent:.2f} h, peak GPU memory "
           f"{torch.cuda.max_memory_allocated() / 1e9:.2f} GB", flush=True)
+    if step < total:
+        raise SystemExit(3)  # stopped early: a queue must not carry on
 
 
 if __name__ == "__main__":

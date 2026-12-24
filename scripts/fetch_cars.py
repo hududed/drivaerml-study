@@ -10,9 +10,11 @@ partial ones, so it can be stopped at any time.
 import argparse
 import csv
 import hashlib
+import http.client
 import json
 import os
 import re
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -41,6 +43,33 @@ CAR_FILES = [
     "surface_position_stl_resampled100k.pt",
     "surface_normal_stl_resampled100k.pt",
 ]
+
+
+def use_interface(name):
+    """Send this script's HTTPS through one network interface (Linux).
+
+    For a machine with two networks where the default one is the slower. It binds
+    this process's sockets only and changes no system setting.
+    """
+    def connect(address, timeout, source_address=None):
+        family, kind, protocol, _, target = socket.getaddrinfo(
+            *address, family=socket.AF_INET, type=socket.SOCK_STREAM)[0]
+        sock = socket.socket(family, kind, protocol)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, name.encode())
+        sock.settimeout(timeout)
+        sock.connect(target)
+        return sock
+
+    class Connection(http.client.HTTPSConnection):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self._create_connection = connect
+
+    class Handler(urllib.request.HTTPSHandler):
+        def https_open(self, request):
+            return self.do_open(Connection, request, context=self._context)
+
+    urllib.request.install_opener(urllib.request.build_opener(Handler))
 
 
 def open_url(request, timeout=120):
@@ -145,7 +174,10 @@ def main():
     parser.add_argument("--count", type=int, default=5)
     parser.add_argument("--all", action="store_true", help="every car in the official splits")
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--interface", help="network interface to download through")
     args = parser.parse_args()
+    if args.interface:
+        use_interface(args.interface)
 
     original = {**tree(ORIGINAL, ORIGINAL_REV), **tree(ORIGINAL, ORIGINAL_REV, "splits")}
     for name in TABLES:

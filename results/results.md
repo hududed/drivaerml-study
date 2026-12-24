@@ -1,0 +1,31 @@
+# Scores
+
+Written by `scripts/judge.py table` from the files in `scores/`. Drag errors are mean absolute errors in drag counts (0.001 of Cd).
+
+## Main split: 50 test cars
+
+| Model | Pressure error | Drag, same points | Drag, published | Local drag error | Pressure mark | Drag mark |
+|---|---|---|---|---|---|---|
+| gaussian-process | - | 5.23 | 2.76 | - | - | the bar to beat |
+| random-forest | - | 9.49 | 8.40 | - | - | - |
+
+## Main split: 34 validation cars (used for tuning)
+
+| Model | Pressure error | Drag, same points | Drag, published | Local drag error | Pressure mark | Drag mark |
+|---|---|---|---|---|---|---|
+| gaussian-process | - | 3.81 | 1.79 | - | - | the bar to beat |
+| random-forest | - | 7.44 | 5.69 | - | - | - |
+
+## Out-of-range split: 97 `geometry_test` cars
+
+| Model | Pressure error | Drag, same points | Drag, published | Local drag error | Pressure mark | Drag mark |
+|---|---|---|---|---|---|---|
+| gaussian-process | - | 4.70 | 2.99 | - | - | the bar to beat |
+| random-forest | - | 13.40 | 13.20 | - | - | - |
+
+## Out-of-range split: 48 validation cars
+
+| Model | Pressure error | Drag, same points | Drag, published | Local drag error | Pressure mark | Drag mark |
+|---|---|---|---|---|---|---|
+| gaussian-process | - | 3.99 | 2.27 | - | - | the bar to beat |
+| random-forest | - | 8.21 | 6.88 | - | - | - |

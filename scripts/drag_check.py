@@ -39,15 +39,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=study.DATA)
     parser.add_argument("--out", type=Path, default=Path("drag_check.csv"))
+    parser.add_argument("--tuning-cars", action="store_true",
+                        help="every training and validation car of the full split, "
+                             "in place of the five")
     args = parser.parse_args()
 
-    cars = json.loads((args.data / "cars.json").read_text())["cars"]
+    if args.tuning_cars:
+        runs = sorted(study.tuning_runs("full", "train", args.data)
+                      + study.tuning_runs("full", "val", args.data))
+    else:
+        cars = json.loads((args.data / "cars.json").read_text())["cars"]
+        runs = [car["run"] for car in cars]
     with open(args.data / "force_mom_constref_all.csv") as handle:
         published = {int(r["run"]): float(r["cd"]) for r in csv.DictReader(handle)}
 
     rows = []
-    for car in cars:
-        n = car["run"]
+    for n in runs:
         row = {"run": n, **car_forces(n, args.data)}
         row["cd_published"] = published[n]
         row["error_percent"] = 100 * (row["cd"] - published[n]) / published[n]
@@ -61,12 +68,16 @@ def main():
         writer.writeheader()
         for row in rows:
             writer.writerow({k: f"{v:.6g}" if isinstance(v, float) else v for k, v in row.items()})
-    for row in rows:
+    for row in [] if args.tuning_cars else rows:
         print(f"run_{row['run']}: points {row['points']} "
               f"volume {row['enclosed_volume_m3']:.2f} m3 area {row['area_m2']:.2f} m2  "
               f"Cd {row['cd']:.5f} (p {row['cd_pressure']:.5f} f {row['cd_friction']:.5f}) "
               f"published {row['cd_published']:.5f} error {row['error_percent']:+.2f}% "
               f"(noise {row['se_percent']:.2f}%)")
+    errors = [r["error_percent"] for r in rows]
+    print(f"difference from published: mean {sum(errors) / len(errors):+.2f}%, "
+          f"root mean square {(sum(e * e for e in errors) / len(errors)) ** 0.5:.2f}%, "
+          f"largest {max(errors, key=abs):+.2f}%")
     passed = sum(r["within_2_percent"] for r in rows)
     print(f"{passed}/{len(rows)} cars within {LIMIT_PERCENT}%")
     raise SystemExit(0 if passed == len(rows) else 1)
