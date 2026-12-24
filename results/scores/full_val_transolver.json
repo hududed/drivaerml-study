@@ -1,0 +1,334 @@
+{
+  "model": "transolver",
+  "split": "full",
+  "on": "val",
+  "number_of_cars": 34,
+  "epochs": 100,
+  "config": {
+    "layers": 8,
+    "width": 256,
+    "points": 16384
+  },
+  "pressure_rel_l2_percent": 8.323,
+  "friction_rel_l2_percent": 13.819,
+  "drag_error_counts_vs_same_points": {
+    "mean_abs": 4.281,
+    "max_abs": 12.579,
+    "mean_signed": -1.391
+  },
+  "drag_error_counts_vs_published": {
+    "mean_abs": 5.238,
+    "max_abs": 18.092,
+    "mean_signed": -1.77
+  },
+  "local_drag_error_counts_mean": 82.532,
+  "share_of_local_error_left_in_net_percent": 5.19,
+  "cars": [
+    {
+      "run": 4,
+      "pressure_rel_l2": 0.07079134852772966,
+      "friction_rel_l2": 0.12633617899202312,
+      "cd": 0.2761169945153006,
+      "cd_points": 0.27260837130068,
+      "cd_published": 0.2741554,
+      "local_drag_error": 0.07036567413551131
+    },
+    {
+      "run": 22,
+      "pressure_rel_l2": 0.07457883942749387,
+      "friction_rel_l2": 0.13772351148488352,
+      "cd": 0.28897440075796926,
+      "cd_points": 0.29018817933686564,
+      "cd_published": 0.2934338,
+      "local_drag_error": 0.08698717120434668
+    },
+    {
+      "run": 56,
+      "pressure_rel_l2": 0.079216097951685,
+      "friction_rel_l2": 0.14044931766707677,
+      "cd": 0.2637067802180445,
+      "cd_points": 0.2699144944636334,
+      "cd_published": 0.2731425,
+      "local_drag_error": 0.08029326045606285
+    },
+    {
+      "run": 109,
+      "pressure_rel_l2": 0.07601492220147833,
+      "friction_rel_l2": 0.1376307408787465,
+      "cd": 0.23969330005670242,
+      "cd_points": 0.23451517984093317,
+      "cd_published": 0.2356034,
+      "local_drag_error": 0.0747444094791259
+    },
+    {
+      "run": 150,
+      "pressure_rel_l2": 0.07085645536983506,
+      "friction_rel_l2": 0.12712142727963754,
+      "cd": 0.26122470004841547,
+      "cd_points": 0.26952391221891503,
+      "cd_published": 0.2612033,
+      "local_drag_error": 0.07844641723096579
+    },
+    {
+      "run": 165,
+      "pressure_rel_l2": 0.06897495982069554,
+      "friction_rel_l2": 0.1309074084898328,
+      "cd": 0.28845037483786307,
+      "cd_points": 0.2914348241704672,
+      "cd_published": 0.293903,
+      "local_drag_error": 0.07243992274615317
+    },
+    {
+      "run": 177,
+      "pressure_rel_l2": 0.0736821972297933,
+      "friction_rel_l2": 0.13146740084331104,
+      "cd": 0.24506069085131543,
+      "cd_points": 0.23668175653667098,
+      "cd_published": 0.2411563,
+      "local_drag_error": 0.07207747683273905
+    },
+    {
+      "run": 191,
+      "pressure_rel_l2": 0.07825623993364429,
+      "friction_rel_l2": 0.1337332427999326,
+      "cd": 0.27568018731191624,
+      "cd_points": 0.2796850858180986,
+      "cd_published": 0.2838867,
+      "local_drag_error": 0.08407839046006371
+    },
+    {
+      "run": 228,
+      "pressure_rel_l2": 0.3013077414559221,
+      "friction_rel_l2": 0.20469850247166574,
+      "cd": 0.2821931139843716,
+      "cd_points": 0.28656687569437334,
+      "cd_published": 0.2773358,
+      "local_drag_error": 0.08634833045479215
+    },
+    {
+      "run": 234,
+      "pressure_rel_l2": 0.07625612438486502,
+      "friction_rel_l2": 0.13351953496812433,
+      "cd": 0.30988767687700736,
+      "cd_points": 0.31510987412937963,
+      "cd_published": 0.3100749,
+      "local_drag_error": 0.08558944301842325
+    },
+    {
+      "run": 241,
+      "pressure_rel_l2": 0.06762142687594798,
+      "friction_rel_l2": 0.12640624511530416,
+      "cd": 0.26259991571436325,
+      "cd_points": 0.2641486122827891,
+      "cd_published": 0.2571644,
+      "local_drag_error": 0.07014301308477026
+    },
+    {
+      "run": 247,
+      "pressure_rel_l2": 0.08219651116027835,
+      "friction_rel_l2": 0.13856874848199824,
+      "cd": 0.276307682408387,
+      "cd_points": 0.27284266739379415,
+      "cd_published": 0.270526,
+      "local_drag_error": 0.08743991508889803
+    },
+    {
+      "run": 252,
+      "pressure_rel_l2": 0.07669287362396672,
+      "friction_rel_l2": 0.13225183601034643,
+      "cd": 0.2645025832754112,
+      "cd_points": 0.2697165995607014,
+      "cd_published": 0.2707414,
+      "local_drag_error": 0.09033269652539387
+    },
+    {
+      "run": 253,
+      "pressure_rel_l2": 0.07488120491944165,
+      "friction_rel_l2": 0.13410818937068777,
+      "cd": 0.24952375329742638,
+      "cd_points": 0.24816693779387722,
+      "cd_published": 0.2463097,
+      "local_drag_error": 0.07781985559756542
+    },
+    {
+      "run": 260,
+      "pressure_rel_l2": 0.0849296655576846,
+      "friction_rel_l2": 0.14129285808977324,
+      "cd": 0.28602503675249663,
+      "cd_points": 0.28742880582045693,
+      "cd_published": 0.2805255,
+      "local_drag_error": 0.09090662120607801
+    },
+    {
+      "run": 271,
+      "pressure_rel_l2": 0.07251616877375221,
+      "friction_rel_l2": 0.1266790106225157,
+      "cd": 0.2427322416444967,
+      "cd_points": 0.24542953677172946,
+      "cd_published": 0.2477169,
+      "local_drag_error": 0.07212086546138155
+    },
+    {
+      "run": 275,
+      "pressure_rel_l2": 0.0824369844458573,
+      "friction_rel_l2": 0.14713624422613056,
+      "cd": 0.30224509880751504,
+      "cd_points": 0.3003262332171504,
+      "cd_published": 0.3011384,
+      "local_drag_error": 0.09489813452939508
+    },
+    {
+      "run": 298,
+      "pressure_rel_l2": 0.06668684114538882,
+      "friction_rel_l2": 0.12362264914762491,
+      "cd": 0.23034891581125155,
+      "cd_points": 0.22848737669568644,
+      "cd_published": 0.2294041,
+      "local_drag_error": 0.07392075082872754
+    },
+    {
+      "run": 303,
+      "pressure_rel_l2": 0.07427000331584283,
+      "friction_rel_l2": 0.14082476991600631,
+      "cd": 0.3122264740574269,
+      "cd_points": 0.3056509901739378,
+      "cd_published": 0.3098408,
+      "local_drag_error": 0.0898788215825673
+    },
+    {
+      "run": 311,
+      "pressure_rel_l2": 0.07824270913118479,
+      "friction_rel_l2": 0.13277374853856141,
+      "cd": 0.2737266736730903,
+      "cd_points": 0.26945946405680365,
+      "cd_published": 0.2721072,
+      "local_drag_error": 0.07929073722213124
+    },
+    {
+      "run": 321,
+      "pressure_rel_l2": 0.07608545171671613,
+      "friction_rel_l2": 0.1383043250486995,
+      "cd": 0.2282847990955118,
+      "cd_points": 0.23768530293520995,
+      "cd_published": 0.2400925,
+      "local_drag_error": 0.07685165084320102
+    },
+    {
+      "run": 324,
+      "pressure_rel_l2": 0.09810660032383581,
+      "friction_rel_l2": 0.15787487381972623,
+      "cd": 0.3123414767506903,
+      "cd_points": 0.31501955743402366,
+      "cd_published": 0.3183795,
+      "local_drag_error": 0.11789519903375542
+    },
+    {
+      "run": 328,
+      "pressure_rel_l2": 0.07021263901153213,
+      "friction_rel_l2": 0.13304745311306432,
+      "cd": 0.2714339893923331,
+      "cd_points": 0.26687318120786485,
+      "cd_published": 0.2616734,
+      "local_drag_error": 0.07401524362812653
+    },
+    {
+      "run": 341,
+      "pressure_rel_l2": 0.074339586420068,
+      "friction_rel_l2": 0.13610796494409347,
+      "cd": 0.3052025384438817,
+      "cd_points": 0.30449957820718465,
+      "cd_published": 0.3075954,
+      "local_drag_error": 0.09861134398685079
+    },
+    {
+      "run": 352,
+      "pressure_rel_l2": 0.08003859358624564,
+      "friction_rel_l2": 0.13916587806806824,
+      "cd": 0.2663828932139324,
+      "cd_points": 0.26995424386931205,
+      "cd_published": 0.2654173,
+      "local_drag_error": 0.08294117325772249
+    },
+    {
+      "run": 366,
+      "pressure_rel_l2": 0.07738478493660951,
+      "friction_rel_l2": 0.13841058812918072,
+      "cd": 0.2562095866343863,
+      "cd_points": 0.26172321171958013,
+      "cd_published": 0.2609288,
+      "local_drag_error": 0.07644607725789646
+    },
+    {
+      "run": 380,
+      "pressure_rel_l2": 0.08384559857819025,
+      "friction_rel_l2": 0.148904061398767,
+      "cd": 0.24846926830142746,
+      "cd_points": 0.2535034690086944,
+      "cd_published": 0.2564251,
+      "local_drag_error": 0.08048306314351605
+    },
+    {
+      "run": 390,
+      "pressure_rel_l2": 0.08051982915391878,
+      "friction_rel_l2": 0.14357142789113703,
+      "cd": 0.2916177377686433,
+      "cd_points": 0.2952600341118711,
+      "cd_published": 0.302647,
+      "local_drag_error": 0.09548137437738957
+    },
+    {
+      "run": 401,
+      "pressure_rel_l2": 0.07660548168912233,
+      "friction_rel_l2": 0.1358787951153452,
+      "cd": 0.3037600049293405,
+      "cd_points": 0.3031664796861455,
+      "cd_published": 0.3006124,
+      "local_drag_error": 0.08600909894880042
+    },
+    {
+      "run": 423,
+      "pressure_rel_l2": 0.08119824074656147,
+      "friction_rel_l2": 0.14453095055794832,
+      "cd": 0.24833092997375764,
+      "cd_points": 0.26091010405075044,
+      "cd_published": 0.2664232,
+      "local_drag_error": 0.0817260275550249
+    },
+    {
+      "run": 441,
+      "pressure_rel_l2": 0.07299340143286646,
+      "friction_rel_l2": 0.1291852973831582,
+      "cd": 0.25703355012807994,
+      "cd_points": 0.2502607556143387,
+      "cd_published": 0.2527733,
+      "local_drag_error": 0.0701922586267611
+    },
+    {
+      "run": 447,
+      "pressure_rel_l2": 0.07443524542676082,
+      "friction_rel_l2": 0.13045905502733798,
+      "cd": 0.2524071410088996,
+      "cd_points": 0.2593400401554826,
+      "cd_published": 0.2613763,
+      "local_drag_error": 0.0759050320648143
+    },
+    {
+      "run": 454,
+      "pressure_rel_l2": 0.07439574256426125,
+      "friction_rel_l2": 0.13587031560934318,
+      "cd": 0.31349482793682654,
+      "cd_points": 0.31493843189347814,
+      "cd_published": 0.3170481,
+      "local_drag_error": 0.09301945692318417
+    },
+    {
+      "run": 487,
+      "pressure_rel_l2": 0.07928010710551368,
+      "friction_rel_l2": 0.1397382842826564,
+      "cd": 0.26399503522985346,
+      "cd_points": 0.26645642638669187,
+      "cd_published": 0.2696014,
+      "local_drag_error": 0.07840268993225394
+    }
+  ]
+}

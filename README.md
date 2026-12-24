@@ -5,23 +5,32 @@ models that predict the air pressure on a car from its shape, then let Bayesian
 optimization choose which car to simulate next. It runs on one NVIDIA Jetson AGX
 Orin 64 GB.
 
-Status: setup only. PhysicsNeMo runs on the Orin and five cars are downloaded and
-checked. No model has been trained to a result yet. See
-[results/day1.md](results/day1.md).
+Status: on the main split, both neural models pass their pressure marks and
+neither beats the simple model on drag. See
+[results/main_split.md](results/main_split.md). The neural models are not yet
+trained on the out-of-range split, and the car-picking game is not built.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
+| `PASS_MARKS.md` | The marks each model must reach, written before any training |
+| `results/` | Scores and short write-ups |
 | `requirements.txt`, `requirements.lock` | Pinned packages (direct, and everything installed) |
 | `scripts/env.sh` | Keeps data, caches and runs inside one folder on the Orin |
 | `scripts/setup.sh` | Builds the Python environment there |
 | `scripts/sync.sh` | Copies this checkout to the Orin |
-| `scripts/fetch_cars.py` | Downloads the surface files of a few cars |
-| `scripts/drag_check.py` | Recomputes their drag and compares with the published values |
+| `scripts/fetch_cars.py` | Downloads the thinned surface files, five cars or all 484 |
+| `scripts/study.py` | What the scripts share: splits, a car's files, how drag adds up |
+| `scripts/simple_model.py` | Gaussian process and random forest on the 16 design numbers |
+| `scripts/nets.py` | Transolver and MeshGraphNet, from PhysicsNeMo |
+| `scripts/train.py` | Trains one of them; can be stopped and resumed |
+| `scripts/train_main.sh` | Trains both on the main split, one after the other |
+| `scripts/start_training.sh` | Starts a single run that survives a closed session |
+| `scripts/judge.py` | The only script that reads the test cars; scores and tabulates |
+| `scripts/drag_check.py` | Recomputes drag from the thinned points and compares with the published values |
 | `scripts/drag_full_mesh.py` | Same check on one car's original surface, for diagnosis |
 | `scripts/gpu_step.py` | Shows both models train on the GPU |
-| `scripts/train.py`, `scripts/start_training.sh` | Timed Transolver run that can be stopped and resumed |
 
 ## Run it
 
@@ -40,18 +49,33 @@ On the Orin:
 ```sh
 cd $STUDY_ROOT/code
 source scripts/env.sh
-bash scripts/setup.sh                      # about 6 minutes of it compiles torch-scatter
-python3 scripts/fetch_cars.py              # about 200 MB for five cars
-$STUDY_ROOT/venv/bin/python scripts/gpu_step.py
-$STUDY_ROOT/venv/bin/python scripts/drag_check.py --out $STUDY_RUNS/drag_check.csv
-bash scripts/start_training.sh day1 --minutes 5
+python=$STUDY_ROOT/venv/bin/python
+
+# Environment and data
+bash scripts/setup.sh                        # about 6 minutes of it compiles torch-scatter
+python3 scripts/fetch_cars.py --all          # about 19.5 GB
+
+# The simple model
+$python scripts/judge.py simple --split full --on val
+$python scripts/judge.py simple --split full --on test
+
+# The two neural models, about 6 hours in all
+nohup bash scripts/train_main.sh >> $STUDY_RUNS/main.log 2>&1 &
+$python scripts/judge.py net --run-dir $STUDY_RUNS/transolver_full --on test
+$python scripts/judge.py net --run-dir $STUDY_RUNS/meshgraphnet_full --on test
+
+# The table
+$python scripts/judge.py table --out $STUDY_RUNS/results.md
 ```
 
-`drag_check.py` exits with an error if any car is more than 2% from its published
-drag. On the current five cars one is (see the results).
+Each model gets **one** test score: the judge refuses a second, both when the
+score is in the run folder and when it is already in `results/scores/`.
 
-To stop training early, `kill -TERM "$(cat $STUDY_RUNS/day1/pid)"`. It saves a
-checkpoint, and the same start command carries on from there.
+To stop training, `pkill -TERM -f scripts/train.py`. It saves a checkpoint and
+ends the queue; the same start command carries on from there.
+
+`fetch_cars.py --interface NAME` sends the download through one network
+interface, if the default route is slow.
 
 ## Data and credit
 
