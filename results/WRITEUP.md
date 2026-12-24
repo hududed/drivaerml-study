@@ -4,7 +4,7 @@ Read time for the plain part: about 5 minutes. The full detail follows it.
 
 ## The answer in plain words
 
-**Two neural models predict surface air pressure on a car well enough to pass their marks. Neither predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; random picking averages about 67.**
+**Two neural models predict surface air pressure on a car well enough to pass their marks. Neither predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; the yardstick, blind picking with no model (random names drawn from a hat), averages about 67.**
 
 No new fluid simulations were run: the picking game replays finished ones, with drag hidden until a car is picked. The out-of-range models were not trained.
 
@@ -64,19 +64,19 @@ All DrivAerML cars morph one baseline notchback using 16 numbers. Values are cha
 
 ### The picking game, step by step
 
-The game replays the 400 training cars with published drag hidden; the five lowest-drag cars are winners. Each start reveals 10 random cars, then the picker names 5 cars to "simulate", the replay reveals their real drag, and counting stops at the first winner (at most 60 cars; 20 starts shared by every method). Random picks without replacement from 400 cars with 5 winners need 401 / 6 = 66.8 cars on average (median 52). In the replay, 16 design numbers took a median of 16 cars (all 20 starts by 30, the pass mark of 30 or fewer); the shape fingerprint took 35 (9 of 20 by 30); simulated random starts took 61.
+The game replays the 400 training cars with published drag hidden; the five lowest-drag cars are winners. Each start reveals 10 random cars, then the picker names 5 cars to "simulate", the replay reveals their real drag, and counting stops at the first winner (at most 60 cars; 20 starts shared by every method). Blind picking with no model, like names drawn from a hat, means drawing without replacement from 400 cars with 5 winners; it is the yardstick and needs 401 / 6 = 66.8 cars on average (median 52). It is not the random forest, which appears only once, as the simple model's losing alternative (5.69 against 1.79 counts on the 34 validation cars). In the replay, 16 design numbers took a median of 16 cars (all 20 starts by 30, the pass mark of 30 or fewer); the shape fingerprint took 35 (9 of 20 by 30); simulated blind starts took 61.
 
 ![How one start of the picking game works](figures/picking_game_steps.png)
 
 ### What was tuned, and what was fixed in advance
 
-Sizes, learning rates and passes were fixed in advance; nothing changed after a score. The 34 validation cars were used for one choice only: Gaussian process (1.79 counts) or random forest (5.69) for the simple model. Day 1 timed other sizes for speed, not accuracy.
+Sizes, learning rates and passes were fixed in advance; nothing changed after a score. The 34 validation cars were used for one choice only: Gaussian process (1.79 counts) against 5.69 for the other simple-model candidate. Day 1 timed other sizes for speed, not accuracy.
 
 | Model | Settings | How it was chosen |
 |---|---|---|
 | Transolver | 8 layers x 256; 16,384 surface points per step; 100 passes; peak learning rate 0.001; AdamW weight decay 0.05; 5% warmup then cosine to 1%; gradient clip 1.0; 16-bit (bfloat16) | Fixed in advance (plan's starting settings) |
 | MeshGraphNet | 10 layers x 128; 8,192 points per step, each linked to its 16 nearest (edge scale 0.1 m); 100 passes; same learning rate and optimizer as Transolver | Fixed in advance (day 1 timed 8 neighbours for speed only) |
-| Gaussian process | 16 standardized design numbers; constant x Matern 5/2 (one length scale per input) + white noise; target normalized; 4 kernel restarts; seed 0 | Model class chosen on 34 validation cars (Gaussian process 1.79 against random forest 5.69 counts); rest fixed in advance |
+| Gaussian process | 16 standardized design numbers; constant x Matern 5/2 (one length scale per input) + white noise; target normalized; 4 kernel restarts; seed 0 | Model class chosen on 34 validation cars (Gaussian process 1.79 against 5.69 counts for the other candidate); rest fixed in advance |
 | Field models (data) | One surface point in ten, as supplied (~880,000 per car) | Fixed by the dataset, not tuned |
 | Shape fingerprint | 2,048 points -> 64 patches (7 numbers each, 8 nearest linked); 3 graph layers, width 96; 48 numbers -> 16 by PCA (99.38% of variance); 16 of 64 patches hidden; decoder recovers hidden direction and spread | Fixed before the game |
 | Shape fingerprint training | 400 training + 34 validation shapes only; 100 passes; batch 8; peak 0.001; AdamW weight decay 0.0001; 5% warmup, cosine to 10%; clip 1.0; 16-bit; about 4 minutes on the Orin | Fixed before the game; validation shapes reported only (direction cosine 0.87, spread error 0.029 m) |
@@ -125,12 +125,12 @@ The game uses the 400 training cars, with published drag hidden. Winners are the
 
 | Method | Median cars | Middle half (IQR) | Found by 30 | Found by 60 |
 |---|---|---|---|---|
-| Random, exact theory | 52 | 23 to 97 | 32.4% | 55.8% |
-| Random, 20 simulated starts | 61 | 41 to 110 | 4 of 20 | 10 of 20 |
+| Blind random, exact theory | 52 | 23 to 97 | 32.4% | 55.8% |
+| Blind random, 20 simulated starts | 61 | 41 to 110 | 4 of 20 | 10 of 20 |
 | Gaussian process, 16 design numbers | **16** | 11 to 16 | **20 of 20** | 20 of 20 |
 | Gaussian process, shape fingerprint | 35 | 16 to 51 | 9 of 20 | 17 of 20 |
 
-Random draws without replacement from 400 cars with 5 winners have a mean of 401 / 6 = 66.8 cars, a median of 52 and an IQR of 23 to 97. The 16-number method passes the mark of 30 or fewer: median 16, all 20 starts by 30. The shape fingerprint misses that mark, with median 35 and 9 of 20 by 30, though it beats random; 3 of its 20 starts found no winner by 60.
+The blind random rows are the yardstick: no model, like drawing names from a hat. Drawing without replacement from 400 cars with 5 winners gives a mean of 401 / 6 = 66.8 cars, a median of 52 and an IQR of 23 to 97. The 16-number method passes the mark of 30 or fewer: median 16, all 20 starts by 30. The shape fingerprint misses that mark, with median 35 and 9 of 20 by 30, though it beats blind random picking; 3 of its 20 starts found no winner by 60.
 
 The shape fingerprint is a small graph encoder that turns a car's shape into 48 numbers. It reads only thinned surface positions and directions, never drag, pressure or friction and never the test cars. Each car is sampled to 2,048 points, split into 64 local patches, and described by each patch's centre, mean direction and spread. In training, 16 patches are hidden from the encoder and a decoder recovers their direction and spread. On 34 validation shapes it reached a mean direction cosine of 0.87 and a spread error of 0.029 m. Training took about 4 minutes on the Jetson AGX Orin; the 48 numbers were reduced by PCA to 16 components on the 400 shapes.
 
