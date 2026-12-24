@@ -107,6 +107,7 @@ The numbers behind the chart are in [picking_game.md](picking_game.md) and
 
 ## Sources
 
+- DrivAerML paper, Ashton et al., 2024: https://arxiv.org/abs/2408.11969
 - DrivAerML data card and splits: https://huggingface.co/datasets/neashton/drivaerml
 - Emmi AI thinned copy: https://huggingface.co/datasets/mistralai/DrivAerML_subsampled_10x
 - PhysicsNeMo: https://github.com/NVIDIA/physicsnemo
@@ -115,3 +116,5 @@ The numbers behind the chart are in [picking_game.md](picking_game.md) and
 - AB-UPT, Table 4 pressure errors: https://arxiv.org/abs/2502.09692
 - RETO, Transolver at 0.116: https://arxiv.org/abs/2605.00062
 - AeroPartBench, cancelling drag errors: https://arxiv.org/abs/2612.04313
+
+The DrivAerML data is licensed CC BY-SA 4.0.
