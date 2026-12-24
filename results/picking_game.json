@@ -1,0 +1,485 @@
+{
+  "game": {
+    "pool_cars": 400,
+    "pool_split": "full_train",
+    "first_round_random_cars": 10,
+    "round_size": 5,
+    "max_cars": 60,
+    "starts": 20,
+    "seed_base": 20261224,
+    "winner_rule": "five lowest published drag cars",
+    "cars_needed_rule": "position in picking order of the first winner",
+    "lowest_five_drag_runs": [
+      419,
+      483,
+      62,
+      269,
+      131
+    ]
+  },
+  "methods": {
+    "random": {
+      "theory": {
+        "mean": 66.833,
+        "median": 52,
+        "q1": 23,
+        "q3": 97,
+        "q10": 9,
+        "q90": 147,
+        "chance_by_30": 0.3242,
+        "chance_by_60": 0.5583
+      },
+      "simulated": {
+        "runs": [
+          {
+            "start": 0,
+            "cars": 155,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 1,
+            "cars": 44,
+            "cars_in_protocol": 44,
+            "found_by_60": true,
+            "found_by_30": false
+          },
+          {
+            "start": 2,
+            "cars": 59,
+            "cars_in_protocol": 59,
+            "found_by_60": true,
+            "found_by_30": false
+          },
+          {
+            "start": 3,
+            "cars": 147,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 4,
+            "cars": 22,
+            "cars_in_protocol": 22,
+            "found_by_60": true,
+            "found_by_30": true
+          },
+          {
+            "start": 5,
+            "cars": 92,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 6,
+            "cars": 162,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 7,
+            "cars": 97,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 8,
+            "cars": 31,
+            "cars_in_protocol": 31,
+            "found_by_60": true,
+            "found_by_30": false
+          },
+          {
+            "start": 9,
+            "cars": 23,
+            "cars_in_protocol": 23,
+            "found_by_60": true,
+            "found_by_30": true
+          },
+          {
+            "start": 10,
+            "cars": 45,
+            "cars_in_protocol": 45,
+            "found_by_60": true,
+            "found_by_30": false
+          },
+          {
+            "start": 11,
+            "cars": 72,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 12,
+            "cars": 2,
+            "cars_in_protocol": 2,
+            "found_by_60": true,
+            "found_by_30": true
+          },
+          {
+            "start": 13,
+            "cars": 63,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 14,
+            "cars": 54,
+            "cars_in_protocol": 54,
+            "found_by_60": true,
+            "found_by_30": false
+          },
+          {
+            "start": 15,
+            "cars": 201,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 16,
+            "cars": 66,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 17,
+            "cars": 165,
+            "cars_in_protocol": null,
+            "found_by_60": false,
+            "found_by_30": false
+          },
+          {
+            "start": 18,
+            "cars": 54,
+            "cars_in_protocol": 54,
+            "found_by_60": true,
+            "found_by_30": false
+          },
+          {
+            "start": 19,
+            "cars": 15,
+            "cars_in_protocol": 15,
+            "found_by_60": true,
+            "found_by_30": true
+          }
+        ],
+        "summary_protocol_60": {
+          "runs": 20,
+          "cap_cars": 60,
+          "found_by_cap": 10,
+          "censored_after_cap": 10,
+          "median": 59,
+          "q1": 31,
+          "q3": null,
+          "min_found": 2,
+          "max_found": 59,
+          "found_by_30": 4,
+          "found_by_60": 10
+        },
+        "summary_full": {
+          "runs": 20,
+          "cap_cars": 400,
+          "found_by_cap": 20,
+          "censored_after_cap": 0,
+          "median": 61.0,
+          "q1": 40.8,
+          "q3": 109.5,
+          "min_found": 2,
+          "max_found": 201,
+          "found_by_30": 4,
+          "found_by_60": 10
+        }
+      }
+    },
+    "design_16": {
+      "features": "16 design numbers, standardized on the 400-car pool",
+      "runs": [
+        {
+          "start": 0,
+          "cars": 11,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 1,
+          "cars": 11,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 2,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 3,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 4,
+          "cars": 12,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 5,
+          "cars": 21,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 6,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 7,
+          "cars": 22,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 8,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 9,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 10,
+          "cars": 11,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 11,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 12,
+          "cars": 2,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 13,
+          "cars": 11,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 14,
+          "cars": 21,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 15,
+          "cars": 26,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 16,
+          "cars": 11,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 17,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 18,
+          "cars": 11,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 19,
+          "cars": 14,
+          "found_by_60": true,
+          "found_by_30": true
+        }
+      ],
+      "summary": {
+        "runs": 20,
+        "cap_cars": 60,
+        "found_by_cap": 20,
+        "censored_after_cap": 0,
+        "median": 16.0,
+        "q1": 11.0,
+        "q3": 16.0,
+        "min_found": 2,
+        "max_found": 26,
+        "found_by_30": 20,
+        "found_by_60": 20
+      }
+    },
+    "fingerprint": {
+      "features": "48 shape numbers, standardized and reduced by PCA to 16 components on the 400-car pool",
+      "preprocessing": {
+        "raw_dimensions": 48,
+        "components": 16,
+        "variance_explained": 0.9938
+      },
+      "runs": [
+        {
+          "start": 0,
+          "cars": 35,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 1,
+          "cars": 36,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 2,
+          "cars": null,
+          "found_by_60": false,
+          "found_by_30": false
+        },
+        {
+          "start": 3,
+          "cars": 54,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 4,
+          "cars": 50,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 5,
+          "cars": 11,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 6,
+          "cars": 25,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 7,
+          "cars": 51,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 8,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 9,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 10,
+          "cars": 14,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 11,
+          "cars": 35,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 12,
+          "cars": 2,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 13,
+          "cars": null,
+          "found_by_60": false,
+          "found_by_30": false
+        },
+        {
+          "start": 14,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 15,
+          "cars": 52,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 16,
+          "cars": 19,
+          "found_by_60": true,
+          "found_by_30": true
+        },
+        {
+          "start": 17,
+          "cars": 39,
+          "found_by_60": true,
+          "found_by_30": false
+        },
+        {
+          "start": 18,
+          "cars": null,
+          "found_by_60": false,
+          "found_by_30": false
+        },
+        {
+          "start": 19,
+          "cars": 16,
+          "found_by_60": true,
+          "found_by_30": true
+        }
+      ],
+      "summary": {
+        "runs": 20,
+        "cap_cars": 60,
+        "found_by_cap": 17,
+        "censored_after_cap": 3,
+        "median": 35,
+        "q1": 16,
+        "q3": 51,
+        "min_found": 2,
+        "max_found": 54,
+        "found_by_30": 9,
+        "found_by_60": 17
+      }
+    }
+  }
+}

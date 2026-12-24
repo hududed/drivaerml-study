@@ -110,8 +110,10 @@ graph network (Graph U-Net, not MeshGraphNet) on the same split. It trained 500
 passes, with air-volume data too, on a much larger GPU, so this is a reference and
 not a like-for-like contest.
 
-## 6. Not done yet
+## 6. After this score
 
-- The two neural models on the out-of-range split (`geometry_test`). Only the
-  simple model is scored there.
-- The shape fingerprint and the car-picking game.
+- Done: the shape fingerprint and the car-picking game, in
+  [picking_game.md](picking_game.md), and the study write-up in
+  [WRITEUP.md](WRITEUP.md).
+- Still not done: the two neural models on the out-of-range split
+  (`geometry_test`). Only the simple model is scored there.

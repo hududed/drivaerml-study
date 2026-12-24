@@ -6,9 +6,10 @@ optimization choose which car to simulate next. It runs on one NVIDIA Jetson AGX
 Orin 64 GB.
 
 Status: on the main split, both neural models pass their pressure marks and
-neither beats the simple model on drag. See
-[results/main_split.md](results/main_split.md). The neural models are not yet
-trained on the out-of-range split, and the car-picking game is not built.
+neither beats the simple model on drag. The picking game is in
+[results/picking_game.md](results/picking_game.md), and the full write-up is
+[results/WRITEUP.md](results/WRITEUP.md). The neural models are not yet trained
+on the out-of-range split.
 
 ## Layout
 
@@ -27,6 +28,10 @@ trained on the out-of-range split, and the car-picking game is not built.
 | `scripts/train.py` | Trains one of them; can be stopped and resumed |
 | `scripts/train_main.sh` | Trains both on the main split, one after the other |
 | `scripts/start_training.sh` | Starts a single run that survives a closed session |
+| `scripts/fingerprint.py` | Trains the shape-only encoder and writes 48-number fingerprints |
+| `scripts/start_fingerprint.sh` | Starts that run on the Orin and survives a closed session |
+| `scripts/picking.py` | Runs the car-picking game on the 400 training cars |
+| `scripts/picking_chart.py` | Draws the picking-game chart (Matplotlib) |
 | `scripts/judge.py` | The only script that reads the test cars; scores and tabulates |
 | `scripts/drag_check.py` | Recomputes drag from the thinned points and compares with the published values |
 | `scripts/drag_full_mesh.py` | Same check on one car's original surface, for diagnosis |
@@ -66,6 +71,21 @@ $python scripts/judge.py net --run-dir $STUDY_RUNS/meshgraphnet_full --on test
 
 # The table
 $python scripts/judge.py table --out $STUDY_RUNS/results.md
+
+# The shape fingerprint, about 4 minutes after the first shape cache
+bash scripts/start_fingerprint.sh
+# After it finishes, write the fingerprints from the saved model:
+$python scripts/fingerprint.py --run-dir $STUDY_RUNS/shape_fingerprint --export-only
+```
+
+On the Mac, with `DATA` holding `manifest.json`, `geo_parameters_all.csv`,
+`force_mom_constref_all.csv` and the exported `fingerprints.csv`:
+
+```sh
+python3 scripts/picking.py --data-dir DATA --fingerprint DATA/fingerprints.csv \
+    --out results/picking_game.json
+python3 scripts/picking_chart.py --results results/picking_game.json \
+    --out results/picking_game.png
 ```
 
 Each model gets **one** test score: the judge refuses a second, both when the
