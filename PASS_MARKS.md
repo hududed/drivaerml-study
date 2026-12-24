@@ -50,3 +50,34 @@ model.
 - Out-of-range scores (the 97 `geometry_test` cars) come from models trained on
   `geometry_train`. 81 of those 97 cars are in the main training set, so models
   from the main split are never scored on them. No mark is set for this split.
+
+## The out-of-range split (24 Dec 2026, before any training on it)
+
+This section was added before any neural model was trained on `geometry_train`.
+It sets the marks for the out-of-range test and replaces the earlier line that
+said no mark was set for this split.
+
+- **Training cars:** the 339 `geometry_train` cars in the dataset manifest.
+- **Progress-report validation:** the training scripts require a validation
+  set, so 34 of those 339 cars are held out for progress reports only. They are
+  chosen with seed 0, the trainer's own seed (`torch.manual_seed(0)` in
+  `scripts/train.py`), by
+  `torch.randperm(339, generator=torch.Generator().manual_seed(0))[:34]` over
+  the 339 sorted car numbers: runs 42, 50, 55, 61, 64, 86, 92, 100, 108, 145,
+  148, 168, 192, 234, 286, 300, 302, 310, 313, 320, 331, 335, 344, 346, 360,
+  394, 401, 405, 414, 432, 448, 471, 483 and 488. The other 305 cars train the
+  neural models; the 34 held-out cars are not used for training or the final
+  score.
+- **Test cars:** the 97 `geometry_test` cars, scored once per model.
+- **Simple model and drag bar:** the Gaussian process on the 16 design numbers,
+  fitted on the 339 `geometry_train` cars' published drag, as already recorded
+  on this split.
+- **Pressure marks:** Transolver error 8.0% or less; MeshGraphNet error under
+  16.0%, measured the same way as on the main split.
+- **Drag mark:** a neural model beats the simple model when its drag error
+  against the drag added up from the true fields on the same thinned points is
+  strictly lower than the Gaussian process's drag error against the published
+  drag on the 97 cars. Both numbers are reported for every model.
+
+Results are reported whatever they are, and no setting is changed after seeing
+any score.
