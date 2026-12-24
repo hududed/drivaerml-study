@@ -1,0 +1,52 @@
+[
+  {
+    "layers": 8,
+    "width": 256,
+    "precision": "fp32",
+    "parameters": 5961284,
+    "timed_steps": 175,
+    "seconds_per_step_mean": 0.3333,
+    "hours_for_100_passes_400_cars": 3.7,
+    "peak_gpu_memory_gb": 2.67
+  },
+  {
+    "layers": 8,
+    "width": 256,
+    "precision": "bf16",
+    "parameters": 5961284,
+    "timed_steps": 376,
+    "seconds_per_step_mean": 0.1566,
+    "hours_for_100_passes_400_cars": 1.74,
+    "peak_gpu_memory_gb": 1.74
+  },
+  {
+    "layers": 8,
+    "width": 256,
+    "precision": "fp16",
+    "parameters": 5961284,
+    "timed_steps": 380,
+    "seconds_per_step_mean": 0.1549,
+    "hours_for_100_passes_400_cars": 1.72,
+    "peak_gpu_memory_gb": 1.74
+  },
+  {
+    "layers": 8,
+    "width": 192,
+    "precision": "bf16",
+    "parameters": 3360516,
+    "timed_steps": 406,
+    "seconds_per_step_mean": 0.1452,
+    "hours_for_100_passes_400_cars": 1.61,
+    "peak_gpu_memory_gb": 1.38
+  },
+  {
+    "layers": 12,
+    "width": 256,
+    "precision": "bf16",
+    "parameters": 8873700,
+    "timed_steps": 268,
+    "seconds_per_step_mean": 0.2188,
+    "hours_for_100_passes_400_cars": 2.43,
+    "peak_gpu_memory_gb": 2.55
+  }
+]

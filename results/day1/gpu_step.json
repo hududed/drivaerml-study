@@ -1,0 +1,25 @@
+{
+  "python": "3.12.3",
+  "machine": "aarch64",
+  "torch": "2.13.0+cu132",
+  "cuda": "13.2",
+  "physicsnemo": "2.3.0",
+  "warp": "1.20.1",
+  "gpu": "Orin",
+  "torch_geometric": "2.8.0.post1",
+  "torch_scatter": "2.1.2",
+  "transolver": {
+    "parameters": 5961284,
+    "points": 16384,
+    "loss": 1.0714,
+    "peak_gpu_memory_gb": 2.63
+  },
+  "meshgraphnet": {
+    "parameters": 1588996,
+    "points": 8192,
+    "neighbours": 8,
+    "precision": "bf16",
+    "seconds_per_step": 0.1842,
+    "peak_gpu_memory_gb": 1.74
+  }
+}

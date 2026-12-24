@@ -1,0 +1,26 @@
+{
+  "layers": 8,
+  "width": 256,
+  "points": 16384,
+  "precision": "bf16",
+  "parameters": 5961284,
+  "cars": [
+    419,
+    67,
+    69,
+    61,
+    439
+  ],
+  "load_seconds_per_car": 0.02,
+  "steps_this_session": 1909,
+  "total_steps": 2324,
+  "timed_steps": 1904,
+  "seconds_per_step_mean": 0.1563,
+  "seconds_per_step_median": 0.1568,
+  "seconds_per_pass_5_cars": 0.78,
+  "seconds_per_pass_400_cars": 62.5,
+  "hours_for_100_passes_400_cars": 1.74,
+  "loss_first_20": 0.5601,
+  "loss_last_20": 0.1767,
+  "peak_gpu_memory_gb": 1.76
+}

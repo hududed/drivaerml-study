@@ -1,0 +1,94 @@
+$STUDY_ROOT/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:422: UserWarning: Found GPU0 Orin which is of compute capability (CC) 8.7.
+The following list shows the CCs this version of PyTorch was built for and the hardware CCs it supports:
+- 8.0 which supports hardware CC >=8.0,<9.0 except {8.7}
+- 9.0 which supports hardware CC >=9.0,<10.0
+- 10.0 which supports hardware CC >=10.0,<11.0 except {10.1}
+- 11.0 which supports hardware CC >=11.0,<12.0
+- 12.0 which supports hardware CC >=12.0,<13.0
+No published PyTorch CUDA builds for release 2.13.0+cu132 support this GPU. Visit https://pytorch.org/get-started/locally/ to find a compatible release.
+  _warn_unsupported_code(d, device_cc, code_ccs)
+step 93 loss 0.7658 last step 0.158s
+step 190 loss 0.7021 last step 0.148s
+step 288 loss 0.6653 last step 0.149s
+step 386 loss 0.5918 last step 0.148s
+{
+  "layers": 8,
+  "width": 256,
+  "points": 16384,
+  "precision": "bf16",
+  "parameters": 5961284,
+  "cars": [
+    419,
+    67,
+    69,
+    61,
+    439
+  ],
+  "load_seconds_per_car": 0.02,
+  "steps_this_session": 415,
+  "total_steps": 415,
+  "timed_steps": 410,
+  "seconds_per_step_mean": 0.1548,
+  "seconds_per_step_median": 0.1556,
+  "seconds_per_pass_5_cars": 0.77,
+  "seconds_per_pass_400_cars": 61.9,
+  "hours_for_100_passes_400_cars": 1.72,
+  "loss_first_20": 1.0854,
+  "loss_last_20": 0.5865,
+  "peak_gpu_memory_gb": 1.74
+}
+$STUDY_ROOT/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:422: UserWarning: Found GPU0 Orin which is of compute capability (CC) 8.7.
+The following list shows the CCs this version of PyTorch was built for and the hardware CCs it supports:
+- 8.0 which supports hardware CC >=8.0,<9.0 except {8.7}
+- 9.0 which supports hardware CC >=9.0,<10.0
+- 10.0 which supports hardware CC >=10.0,<11.0 except {10.1}
+- 11.0 which supports hardware CC >=11.0,<12.0
+- 12.0 which supports hardware CC >=12.0,<13.0
+No published PyTorch CUDA builds for release 2.13.0+cu132 support this GPU. Visit https://pytorch.org/get-started/locally/ to find a compatible release.
+  _warn_unsupported_code(d, device_cc, code_ccs)
+resumed at step 415
+step 509 loss 0.4843 last step 0.155s
+step 606 loss 0.4541 last step 0.157s
+step 702 loss 0.4176 last step 0.157s
+step 797 loss 0.4407 last step 0.160s
+step 893 loss 0.3795 last step 0.158s
+step 989 loss 0.3673 last step 0.157s
+step 1085 loss 0.3530 last step 0.157s
+step 1180 loss 0.3209 last step 0.152s
+step 1278 loss 0.2991 last step 0.157s
+step 1374 loss 0.2985 last step 0.156s
+step 1470 loss 0.2718 last step 0.156s
+step 1564 loss 0.2554 last step 0.156s
+step 1660 loss 0.2355 last step 0.160s
+step 1756 loss 0.2839 last step 0.147s
+step 1854 loss 0.2132 last step 0.157s
+step 1949 loss 0.2217 last step 0.160s
+step 2046 loss 0.2146 last step 0.157s
+step 2143 loss 0.1964 last step 0.156s
+step 2239 loss 0.1816 last step 0.156s
+{
+  "layers": 8,
+  "width": 256,
+  "points": 16384,
+  "precision": "bf16",
+  "parameters": 5961284,
+  "cars": [
+    419,
+    67,
+    69,
+    61,
+    439
+  ],
+  "load_seconds_per_car": 0.02,
+  "steps_this_session": 1909,
+  "total_steps": 2324,
+  "timed_steps": 1904,
+  "seconds_per_step_mean": 0.1563,
+  "seconds_per_step_median": 0.1568,
+  "seconds_per_pass_5_cars": 0.78,
+  "seconds_per_pass_400_cars": 62.5,
+  "hours_for_100_passes_400_cars": 1.74,
+  "loss_first_20": 0.5601,
+  "loss_last_20": 0.1767,
+  "peak_gpu_memory_gb": 1.76
+}

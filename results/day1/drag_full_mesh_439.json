@@ -1,0 +1,11 @@
+{
+  "run": 439,
+  "cells": 8887976,
+  "area_m2": 37.096,
+  "enclosed_volume_m3": -7.345,
+  "cd_pressure": 0.33137,
+  "cd_friction": 0.02869,
+  "cd": 0.36006,
+  "cd_published": 0.36006,
+  "error_percent": -0.0
+}

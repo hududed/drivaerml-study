@@ -1,0 +1,76 @@
+{
+  "thinned_revision": "a7c662e06e169396427c12e54c6d0d11d5b84dd0",
+  "original_revision": "5d448b209bf654503c64ce7261c34fa125f46392",
+  "cars": [
+    {
+      "run": 419,
+      "bytes": 34459931,
+      "files": {
+        "geo_ref_419.csv": 111,
+        "surface_position_vtp.pt": 8742173,
+        "surface_normal_vtp.pt": 8742582,
+        "surface_area_vtp.pt": 2915240,
+        "surface_pressure.pt": 2914825,
+        "surface_wallshearstress.pt": 8742252,
+        "surface_position_stl_resampled100k.pt": 1201379,
+        "surface_normal_stl_resampled100k.pt": 1201369
+      }
+    },
+    {
+      "run": 67,
+      "bytes": 41542697,
+      "files": {
+        "geo_ref_67.csv": 125,
+        "surface_position_vtp.pt": 10673821,
+        "surface_normal_vtp.pt": 10674230,
+        "surface_area_vtp.pt": 3559144,
+        "surface_pressure.pt": 3558729,
+        "surface_wallshearstress.pt": 10673900,
+        "surface_position_stl_resampled100k.pt": 1201379,
+        "surface_normal_stl_resampled100k.pt": 1201369
+      }
+    },
+    {
+      "run": 69,
+      "bytes": 36817256,
+      "files": {
+        "geo_ref_69.csv": 124,
+        "surface_position_vtp.pt": 9385053,
+        "surface_normal_vtp.pt": 9385462,
+        "surface_area_vtp.pt": 3129576,
+        "surface_pressure.pt": 3129161,
+        "surface_wallshearstress.pt": 9385132,
+        "surface_position_stl_resampled100k.pt": 1201379,
+        "surface_normal_stl_resampled100k.pt": 1201369
+      }
+    },
+    {
+      "run": 61,
+      "bytes": 44128221,
+      "files": {
+        "geo_ref_61.csv": 113,
+        "surface_position_vtp.pt": 11378973,
+        "surface_normal_vtp.pt": 11379318,
+        "surface_area_vtp.pt": 3794216,
+        "surface_pressure.pt": 3793801,
+        "surface_wallshearstress.pt": 11379052,
+        "surface_position_stl_resampled100k.pt": 1201379,
+        "surface_normal_stl_resampled100k.pt": 1201369
+      }
+    },
+    {
+      "run": 439,
+      "bytes": 41516841,
+      "files": {
+        "geo_ref_439.csv": 125,
+        "surface_position_vtp.pt": 10666781,
+        "surface_normal_vtp.pt": 10667190,
+        "surface_area_vtp.pt": 3556776,
+        "surface_pressure.pt": 3556361,
+        "surface_wallshearstress.pt": 10666860,
+        "surface_position_stl_resampled100k.pt": 1201379,
+        "surface_normal_stl_resampled100k.pt": 1201369
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Datasets
+data/
+*.vtp
+*.vtu
+*.stl
+*.npy
+*.pt
+*.part
+
+# Trained weights and run folders
+runs/
+checkpoints/
+*.ckpt
+*.pth
+*.mdlus
+
+# Python
+__pycache__/
+.venv/
+venv/
+.cache/
