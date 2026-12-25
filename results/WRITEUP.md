@@ -30,7 +30,7 @@ Pressure pushes straight against each bit of surface: high at the front where ai
 
 ![Surface pressure on one real DrivAerML car](figures/surface_pressure.png)
 
-*Figure 2. Surface pressure coefficient on training car run_419. Colours are clipped to -1.2 and +1.0; the full range on this car is -2.96 to +1.21. Small flecks are gaps in the thinned points.*
+*Figure 2. Surface pressure coefficient on training car run_419. Colours are clipped to -1.2 and +1.0; the full range on this car is -2.96 to +1.21. The thinned data has points but no mesh, so the picture draws each point as a small disc on the surface.*
 
 ### The 16 design numbers
 

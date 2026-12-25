@@ -303,7 +303,7 @@ def surface_pressure(cars, out):
     norm = TwoSlopeNorm(vmin=-1.2, vcenter=0.0, vmax=1.0)
     rgb = PRESSURE(norm(np.clip(cp, -1.2, 1.0)))[:, :3]
     image = render_view(car["position"], car["normal"], rgb, phi_deg=45, elev_deg=12,
-                        width=1500, radius=3, shade=0.10)
+                        width=1500, shade=0.10)
     height = WIDTH * image.height / image.width
     total = height + 0.62
     fig = plt.figure(figsize=(WIDTH, total))
@@ -333,7 +333,7 @@ def shape_comparison(cars, tables, out):
         position = loaded[r]["position"]
         grey = np.tile([0.72, 0.73, 0.74], (len(position), 1))
         images[r] = render_view(position, loaded[r]["normal"], grey, phi_deg=0, elev_deg=0,
-                                width=1300, radius=3, shade=0.42,
+                                width=1300, shade=0.42,
                                 light=(-0.2, -0.8, 0.55), limits=limits)
 
     def change(run, name, more, less):
