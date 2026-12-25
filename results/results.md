@@ -25,9 +25,11 @@ Written by `scripts/judge.py table` from the files in `scores/`. Drag errors are
 | Model | Pressure error | Drag, same points | Drag, published | Local drag error | Pressure mark | Drag mark |
 |---|---|---|---|---|---|---|
 | gaussian-process | - | 4.70 | 2.99 | - | - | the bar to beat |
+| meshgraphnet | 15.51% | 17.03 | 17.52 | 200.7 | < 16.0%: pass | below 2.99: FAIL |
 | random-forest | - | 13.40 | 13.20 | - | - | - |
+| transolver | 9.12% | 6.21 | 6.85 | 106.7 | <= 8.0%: FAIL | below 2.99: FAIL |
 
-## Out-of-range split: 48 validation cars
+## Out-of-range split: 48 `geometry_val` cars (simple model selection only)
 
 | Model | Pressure error | Drag, same points | Drag, published | Local drag error | Pressure mark | Drag mark |
 |---|---|---|---|---|---|---|

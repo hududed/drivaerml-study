@@ -1,0 +1,28 @@
+{
+  "model": "meshgraphnet",
+  "split": "geometry",
+  "on": "test",
+  "number_of_cars": 97,
+  "epochs": 100,
+  "config": {
+    "layers": 10,
+    "width": 128,
+    "points": 8192,
+    "neighbours": 16,
+    "edge_scale_m": 0.1
+  },
+  "pressure_rel_l2_percent": 15.505,
+  "friction_rel_l2_percent": 21.428,
+  "drag_error_counts_vs_same_points": {
+    "mean_abs": 17.029,
+    "max_abs": 51.059,
+    "mean_signed": -6.755
+  },
+  "drag_error_counts_vs_published": {
+    "mean_abs": 17.517,
+    "max_abs": 53.649,
+    "mean_signed": -6.373
+  },
+  "local_drag_error_counts_mean": 200.725,
+  "share_of_local_error_left_in_net_percent": 8.48
+}

@@ -7,9 +7,9 @@ Orin 64 GB.
 
 Status: on the main split, both neural models pass their pressure marks and
 neither beats the simple model on drag. The picking game is in
-[results/picking_game.md](results/picking_game.md), and the full write-up is
-[results/WRITEUP.md](results/WRITEUP.md). The neural models are not yet trained
-on the out-of-range split.
+[results/picking_game.md](results/picking_game.md), the full write-up is
+[results/WRITEUP.md](results/WRITEUP.md), and the out-of-range split results are
+in [results/geometry_split.md](results/geometry_split.md).
 
 ## Layout
 

@@ -1,0 +1,26 @@
+{
+  "model": "transolver",
+  "split": "geometry",
+  "on": "test",
+  "number_of_cars": 97,
+  "epochs": 100,
+  "config": {
+    "layers": 8,
+    "width": 256,
+    "points": 16384
+  },
+  "pressure_rel_l2_percent": 9.124,
+  "friction_rel_l2_percent": 15.184,
+  "drag_error_counts_vs_same_points": {
+    "mean_abs": 6.206,
+    "max_abs": 19.167,
+    "mean_signed": -3.345
+  },
+  "drag_error_counts_vs_published": {
+    "mean_abs": 6.848,
+    "max_abs": 24.702,
+    "mean_signed": -2.964
+  },
+  "local_drag_error_counts_mean": 106.673,
+  "share_of_local_error_left_in_net_percent": 5.82
+}

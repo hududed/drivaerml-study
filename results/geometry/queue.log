@@ -1,0 +1,5 @@
+2026-12-24 15:09:16 transolver: training, log $STUDY_ROOT/runs/transolver_geometry/train.log
+2026-12-24 16:28:49 transolver: finished training
+2026-12-24 16:28:49 meshgraphnet: training, log $STUDY_ROOT/runs/meshgraphnet_geometry/train.log
+2026-12-24 19:48:15 meshgraphnet: finished training
+2026-12-24 19:48:15 queue finished

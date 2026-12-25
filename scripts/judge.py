@@ -150,7 +150,7 @@ def table(out, scores_dir):
     titles = {("full", "test"): "Main split: 50 test cars",
               ("full", "val"): "Main split: 34 validation cars (used for tuning)",
               ("geometry", "test"): "Out-of-range split: 97 `geometry_test` cars",
-              ("geometry", "val"): "Out-of-range split: 48 validation cars"}
+              ("geometry", "val"): "Out-of-range split: 48 `geometry_val` cars (simple model selection only)"}
     for (split, on), title in titles.items():
         rows = [r for (s, o, _), r in found.items() if (s, o) == (split, on)]
         if not rows:
