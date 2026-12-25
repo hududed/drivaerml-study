@@ -7,7 +7,7 @@ Read time for this part: about 1 minute.
 **On the 97 unusual-shape cars, Transolver misses its pressure mark and
 MeshGraphNet passes it. Neither beats the Gaussian process on drag.**
 
-![Main split against the out-of-range split](geometry_split.png)
+![Main split against the out-of-range split](figures/geometry_split.png)
 
 | Model | Pressure error, main / out-of-range | Drag error, same points, main / out-of-range | Drag error, published, main / out-of-range | Time on the Orin, main / out-of-range |
 |---|---|---|---|---|

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this study, please cite it as below, and cite the DrivAerML dataset."
+title: "Which car should we simulate next? Surface-pressure models and Bayesian car picking on DrivAerML"
+type: software
+authors:
+  - name: "hududed"
+date-released: "2026-12-25"
+keywords:
+  - computational fluid dynamics
+  - surrogate models
+  - Bayesian optimization
+  - DrivAerML
+references:
+  - type: article
+    title: "DrivAerML: High-Fidelity Computational Fluid Dynamics Dataset for Road-Car External Aerodynamics"
+    authors:
+      - family-names: Ashton
+        given-names: Neil
+      - name: "and co-authors"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.11969"

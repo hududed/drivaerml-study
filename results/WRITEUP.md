@@ -1,16 +1,18 @@
-# Which car should we simulate next? (24 Dec 2026)
+# Which car should we simulate next? (25 Dec 2026)
 
-Read time for the plain part: about 5 minutes. The full detail follows it.
+Read time for the plain part: about 6 minutes. The full detail follows it.
 
 ## The answer in plain words
 
 **Two neural models predict surface air pressure on a car well enough to pass their marks. Neither predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; the yardstick, blind picking with no model (random names drawn from a hat), averages about 67.**
 
-No new fluid simulations were run: the picking game replays finished ones, with drag hidden until a car is picked. The out-of-range models were not trained.
+On unusual shapes held out of training, both neural models got worse and the Gaussian process stayed at about 3 drag counts.
+
+No new fluid simulations were run: the picking game replays finished ones, with drag hidden until a car is picked.
 
 ![The whole study in one picture](figures/pipeline.png)
 
-*The study end to end: 484 finished simulations feed three kinds of model, then the replay picking game counts the cars each picker needs.*
+*Figure 1. The study end to end, with the main-split results. The two neural models are scored on test cars; the two Gaussian-process inputs also play the picking game.*
 
 ## Primers
 
@@ -27,6 +29,8 @@ Drag is the backward force of air on a moving car. The drag coefficient Cd divid
 Pressure pushes straight against each bit of surface: high at the front where air slows, low (suction) over the windscreen and roof where it speeds up. Wall friction rubs along the surface. Drag is the sum of both, and pressure is the larger part here. The picture colours one training car (run_419) by pressure coefficient Cp: pressure relative to the oncoming air divided by ½ x air density x speed squared, with no units. On this car pressure gives 181.0 drag counts and friction 23.6, total 204.6 on the thinned points (published 206.4).
 
 ![Surface pressure on one real DrivAerML car](figures/surface_pressure.png)
+
+*Figure 2. Surface pressure coefficient on training car run_419. Colours are clipped to -1.2 and +1.0; the full range on this car is -2.96 to +1.21. Small flecks are gaps in the thinned points.*
 
 ### The 16 design numbers
 
@@ -53,7 +57,7 @@ All DrivAerML cars morph one baseline notchback using 16 numbers. Values are cha
 
 ![Three training cars that differ a lot](figures/shape_comparison.png)
 
-*Three training cars at the same scale: lowest drag (run_419), middle (run_293) and highest drag (run_439), with their changes from the baseline in millimetres.*
+*Figure 3. Three training cars at the same scale: lowest drag (run_419), middle (run_293) and highest drag (run_439), with their main changes from the baseline.*
 
 ### The four models in two or three sentences each
 
@@ -67,6 +71,8 @@ All DrivAerML cars morph one baseline notchback using 16 numbers. Values are cha
 The game replays the 400 training cars with published drag hidden; the five lowest-drag cars are winners. Each start reveals 10 random cars, then the picker names 5 cars to "simulate", the replay reveals their real drag, and counting stops at the first winner (at most 60 cars; 20 starts shared by every method). Blind picking with no model, like names drawn from a hat, means drawing without replacement from 400 cars with 5 winners; it is the yardstick and needs 401 / 6 = 66.8 cars on average (median 52). It is not the random forest, which appears only once, as the simple model's losing alternative (5.69 against 1.79 counts on the 34 validation cars). In the replay, 16 design numbers took a median of 16 cars (all 20 starts by 30, the pass mark of 30 or fewer); the shape fingerprint took 35 (9 of 20 by 30); simulated blind starts took 61.
 
 ![How one start of the picking game works](figures/picking_game_steps.png)
+
+*Figure 4. One start of the picking game.*
 
 ### What was tuned, and what was fixed in advance
 
@@ -83,13 +89,45 @@ Sizes, learning rates and passes were fixed in advance; nothing changed after a 
 | Picking game | 20 starts; 10 random cars then 5 per round; up to 60 cars; picker Gaussian process: Matern 5/2 + white noise, Expected Improvement, constant liar, no restarts | Fixed before the game, not tuned on winners |
 | All models | Any setting not listed above | Left at the published default (PhysicsNeMo 2.3.0, scikit-learn) |
 
-Nothing was tuned on the test cars: the 50 test cars were read once per model after the marks were written in `PASS_MARKS.md`; the 34 validation cars were used only for the simple-model choice and progress reports; the fingerprint and game settings were fixed before the game.
+Nothing was tuned on the test cars: the test cars of each split were read once per model after the marks were written in `PASS_MARKS.md`; the 34 validation cars were used only for the simple-model choice and progress reports; the fingerprint and game settings were fixed before the game.
 
-### The two traps in the official split
+## Unusual shapes: the out-of-range split
 
-The smaller official training sets (11, 67 and 133 cars) are not random: they were chosen to spread across drag, lift and geometry numbers (the 67-car set holds 2 of the 5 lowest-drag cars), so the game starts from random cars among all 400 training cars instead. Also, 81 of the 97 out-of-range `geometry_test` cars are already in `full_train`, so a fair out-of-range score needs models trained separately on the 339 `geometry_train` cars; those were not trained here.
+The dataset also has a harder split: 97 `geometry_test` cars picked as unusual
+shapes, with models trained only on the 339 `geometry_train` cars. The marks and
+the training cars were written into [PASS_MARKS.md](../PASS_MARKS.md) before any
+training. The neural models trained on 305 of the 339 cars (34 held out for
+progress reports); the Gaussian process was fitted on all 339. No setting was
+changed, and each model was scored once.
+
+**Transolver misses its pressure mark here and MeshGraphNet passes it. Neither
+beats the Gaussian process on drag.**
+
+![Main split against the out-of-range split](figures/geometry_split.png)
+
+*Figure 5. Errors on the main split and the out-of-range split; lower is better.
+The Gaussian process is scored against published drag and the neural models
+against the drag of their own thinned points. Its error is the bar they must
+beat: 2.76 counts on the main split, 2.99 out of range.*
+
+| Model | Pressure error, main / out-of-range | Drag error, same points | Drag error, published |
+|---|---|---|---|
+| Gaussian process | - | 5.23 / 4.70 | 2.76 / 2.99 |
+| Transolver | 7.56% / 9.12% | 3.65 / 6.21 | 5.05 / 6.85 |
+| MeshGraphNet | 13.13% / 15.51% | 12.55 / 17.03 | 13.09 / 17.52 |
+
+"Out-of-range" is the dataset's name for the split. In design numbers the cars
+are not far out: 75 of the 97 lie inside all 16 ranges of the 339 training cars,
+21 are outside one range and 1 is outside two. Run details are in
+[geometry_split.md](geometry_split.md).
+
+## Two traps in the official split
+
+The smaller official training sets (11, 67 and 133 cars) are not random: they were chosen to spread across drag, lift and geometry numbers (the 67-car set holds 2 of the 5 lowest-drag cars), so the game starts from random cars among all 400 training cars instead. Also, 81 of the 97 out-of-range `geometry_test` cars are already in `full_train`, so a fair out-of-range score needs models trained separately on the 339 `geometry_train` cars, as in the section above.
 
 ![Two traps in the official split](figures/split_traps.png)
+
+*Figure 6. A: published drag of the cars in each official training set; the smaller sets were chosen to cover both extremes. B: overlap between the out-of-range test cars and the main training set.*
 
 ---
 
@@ -101,7 +139,7 @@ Read time for this part: about 4 minutes.
 
 DrivAerML is a public set of 484 car aerodynamics simulations. We use the thinned surface copy from Emmi AI: about 880,000 surface points per car with position, surface direction, area, pressure and wall friction. The original dataset also gives 16 design numbers per car, published drag and lift, and the official split. The `full` split has 400 training, 34 validation and 50 test cars. Test cars were scored once per model.
 
-Two traps were avoided. The official 11, 67 and 133-car training sets were selected by looking at drag and lift, so the picking game starts from random cars and never uses them. Also, 81 of the 97 out-of-range `geometry_test` cars are in `full_train`, so an out-of-range score needs models trained separately on the 339 `geometry_train` cars; those were not trained here.
+Two traps were avoided. The official 11, 67 and 133-car training sets were selected by looking at drag and lift, so the picking game starts from random cars and never uses them. Also, 81 of the 97 out-of-range `geometry_test` cars are in `full_train`, so the out-of-range scores above come from models trained separately on the 339 `geometry_train` cars.
 
 ### How good are the two neural models?
 
@@ -136,12 +174,14 @@ The shape fingerprint is a small graph encoder that turns a car's shape into 48 
 
 ![Cars needed to find one of the five lowest-drag cars](figures/picking_game.png)
 
+*Figure 7. Cars picked before the first winner, one dot per start. Bar: median; box: middle half of starts; open triangles: no winner by 60 cars. Blind picking is simulated over the whole pool; its exact median is 52.*
+
 The numbers behind the chart are in [picking_game.md](picking_game.md) and [picking_game.json](picking_game.json).
 
 ### What would come next
 
-1. Train the two neural models on the 339 `geometry_train` cars and score them once on the 97 `geometry_test` cars. That out-of-range result is missing.
-2. Improve the shape fingerprint. It matters for a customer who supplies a shape but no 16 design numbers. A larger encoder, longer shape-only training, or a Gaussian process using all 48 numbers may close the gap. Compare on the same 20 starts and the same mark.
+1. Close the drag gap of the neural models, on both splits. The marks already set would still apply.
+2. Improve the shape fingerprint. It matters when a shape arrives without its 16 design numbers. A larger encoder, longer shape-only training, or a Gaussian process using all 48 numbers may close the gap. Compare on the same 20 starts and the same mark.
 3. A real design loop would run new simulations on chosen cars. This study only replays finished simulations.
 
 ### Sources

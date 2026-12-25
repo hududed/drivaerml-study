@@ -11,7 +11,7 @@ cars, which misses the mark but still beats random picking.**
 This is a replay over 400 simulations that were already finished. No new
 simulations were run, and drag was hidden until a car was picked.
 
-![Cars needed to find one of the five lowest-drag cars](picking_game.png)
+![Cars needed to find one of the five lowest-drag cars](figures/picking_game.png)
 
 The numbers behind the chart are in
 [picking_game.json](picking_game.json) and in the table below.
@@ -71,11 +71,11 @@ not tuned on the winners.
 
 The fingerprints were trained on the Orin with
 `scripts/start_fingerprint.sh` and exported to a file outside the repository
-(no weights or derived data are committed). The game on this Mac was:
+(no weights or derived data are committed). The game, run on a laptop, was:
 
 ```sh
 python3 scripts/picking.py --data-dir DATA --fingerprint fingerprints.csv --out results/picking_game.json
-python3 scripts/picking_chart.py --results results/picking_game.json --out results/picking_game.png
+python3 scripts/figures.py
 ```
 
 `DATA` holds `manifest.json`, `geo_parameters_all.csv` and

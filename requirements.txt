@@ -10,5 +10,5 @@ numpy==2.4.4
 torch-geometric==2.8.0.post1
 # The simple model that sees only the design numbers.
 scikit-learn==1.8.0
-# The picking-game chart runs on the Mac (scripts/picking_chart.py).
+# The figures are drawn on a laptop (scripts/figures.py, which also needs scipy and pillow).
 matplotlib==3.9.0

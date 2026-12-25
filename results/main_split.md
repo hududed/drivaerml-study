@@ -31,7 +31,7 @@ from 234 to 346 counts.
    the simple model's kind of method.
 
 The two trainings took about 6 hours of the Orin's time in all, far less than
-the plan estimated. No money spent.
+first estimated.
 
 ---
 
@@ -74,7 +74,7 @@ models' mark uses the same points. Day 1 explains the thinning
 
 ## 3. Training
 
-Both models use the plan's starting settings. No settings were tuned afterwards.
+Both models use starting settings fixed in advance. No settings were tuned afterwards.
 
 | | Transolver | MeshGraphNet |
 |---|---|---|
@@ -115,5 +115,5 @@ not a like-for-like contest.
 - Done: the shape fingerprint and the car-picking game, in
   [picking_game.md](picking_game.md), and the study write-up in
   [WRITEUP.md](WRITEUP.md).
-- Still not done: the two neural models on the out-of-range split
-  (`geometry_test`). Only the simple model is scored there.
+- Done later: the two neural models on the out-of-range split
+  (`geometry_test`), in [geometry_split.md](geometry_split.md).

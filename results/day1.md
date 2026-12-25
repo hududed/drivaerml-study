@@ -5,8 +5,8 @@ Read time for this part: about 1 minute.
 ## The answer
 
 **Yes, and it is much faster than planned.** One training run of the main model on
-400 cars should take about **2 hours**, against the 12 to 23 hours the plan
-guessed. Both planned models run on the Orin. No money spent.
+400 cars should take about **2 hours**, against a first guess of 12 to 23 hours.
+Both models run on the Orin.
 
 **One check did not pass as written.** Drag added up from the thinned data is
 within 2% of the published value for **four cars of five**. The fifth is 2.19%
@@ -24,16 +24,14 @@ exactly (0.36006).
 | Drag within 2% on all five cars | **No: 4 of 5** (worst 2.19%) |
 | A short training run, timed | Yes: 1 minute per pass over 400 cars |
 
-## The one question
+## Decision: keep using the thinned data
 
-**Keep using the thinned data?** Recommended: **yes**. It is free and ready, and
-the blur can be cancelled where it matters: when we score a model, compare its
-drag with the drag added up from the true pressure *on the same points*, not only
-with the published number. The simple model and the car-picking game use the
-published numbers directly, so the blur does not touch them.
-
-The other choice is to thin the original files ourselves and keep more points.
-That means downloading about 300 GB instead of 20 GB.
+It is free and ready, and the blur can be cancelled where it matters: when we
+score a model, compare its drag with the drag added up from the true pressure *on
+the same points*, not only with the published number. The simple model and the
+car-picking game use the published numbers directly, so the blur does not touch
+them. The other choice was to thin the original files ourselves and keep more
+points, which means downloading about 300 GB instead of 20 GB.
 
 ---
 
@@ -47,7 +45,7 @@ That means downloading about 300 GB instead of 20 GB.
 | PyTorch | 2.13.0, CUDA 13.2 build, from download.pytorch.org |
 | Warp | 1.20.1 |
 | PyTorch Geometric, torch-scatter | 2.8.0.post1, 2.1.2 |
-| Python | 3.12.3, in a virtual environment inside `$STUDY_ROOT` |
+| Python | 3.12.3, in a virtual environment inside the study folder |
 
 Full record: [day1/gpu_step.json](day1/gpu_step.json). The environment was also
 rebuilt from `requirements.lock` into an empty folder and passed again.
@@ -141,7 +139,7 @@ Other sizes and number formats, about 1 minute each
 | 8 x 192 | `bf16` | 0.145 | 1.6 h |
 | 12 x 256 | `bf16` | 0.219 | 2.4 h |
 
-Projected for the plan's other runs, from the same measurements:
+Projected for the other planned runs, from the same measurements:
 
 - Transolver on the 339-car split: about 1.5 hours.
 - MeshGraphNet on 400 cars: about 2 hours of model computing. This was timed on
@@ -154,6 +152,6 @@ was at about 70 C a few minutes into the run.
 
 ## 5. What is on the Orin
 
-Everything is in `$STUDY_ROOT`: the code, a 5 GB environment, the five
+Everything is in one study folder: the code, a 5 GB environment, the five
 cars, the run folders, and 0.7 GB of original files for run_439 used only for the
 diagnosis (`data/native`, safe to delete). Nothing is left running.
