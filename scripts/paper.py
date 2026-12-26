@@ -20,7 +20,7 @@ WEB = "https://github.com/hududed/drivaerml-study/blob/main/"
 TITLE = "Which car should we simulate next?"
 SUBTITLE = "Surface-pressure models and Bayesian car picking on DrivAerML"
 AUTHOR = "Hud Wahab"
-DATE = "25 December 2026"
+DATE = "25 December 2026, later checks added 26 December"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 CSS = """
@@ -71,7 +71,7 @@ def body():
     text = re.sub(r"\]\(([^)]+)\)", absolute, text)
     # Bare addresses in the reference list become links.
     text = re.sub(r"(?<![(<])(https://[^\s)]+?)(?=[.,;]?(?:\s|$))", r"<\1>", text)
-    html = markdown.markdown(text, extensions=["tables"])
+    html = markdown.markdown(text, extensions=["tables", "toc"])
     # A picture and the italic caption under it stay on one page.
     html = re.sub(r"<p>(<img [^>]+>)</p>\s*<p><em>(Figure.*?)</em></p>",
                   r"<figure>\1<figcaption>\2</figcaption></figure>", html, flags=re.S)

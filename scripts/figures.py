@@ -6,9 +6,10 @@
 DATA holds the dataset tables (manifest.json or splits/manifest.json,
 geo_parameters_all.csv, force_mom_constref_all.csv) and, for the two car
 pictures, run_419/, run_293/ and run_439/ as fetch_cars.py writes them.
---cars-dir names another folder for the cars. Without --data-dir only the five
+--cars-dir names another folder for the cars. Without --data-dir only the seven
 figures that need the results folder alone are drawn. The leaderboard chart
-related_work_drag_error.png is a saved picture.
+related_work_drag_error.png is a saved picture. --format pdf draws the charts as
+vector files for paper/main.tex; the two car pictures stay as PNG.
 
 All figures are 6.5 inches wide (one page of text) at 300 dpi, with one typeface
 and one palette, so they can go into a document at full width without scaling.
@@ -48,9 +49,11 @@ plt.rcParams.update({
     "xtick.color": INK, "ytick.color": INK, "axes.linewidth": 0.7,
     "axes.spines.top": False, "axes.spines.right": False,
     "axes.titlelocation": "left", "savefig.dpi": 300, "figure.facecolor": "white",
+    "pdf.fonttype": 42,
 })
 
 REPO = Path(__file__).resolve().parent.parent
+FORMAT = "png"
 
 
 def load_json(path):
@@ -58,9 +61,10 @@ def load_json(path):
 
 
 def save(fig, out, name):
-    fig.savefig(out / name)
+    path = (out / name).with_suffix(f".{FORMAT}")
+    fig.savefig(path, metadata={"CreationDate": None} if FORMAT == "pdf" else None)
     plt.close(fig)
-    print(f"wrote {out / name}")
+    print(f"wrote {path}")
 
 
 def canvas(height):
@@ -243,69 +247,34 @@ def geometry_split(results, out):
     save(fig, out, "geometry_split.png")
 
 
-def training_cost(results, out):
-    with open(results / "training_cost.csv") as handle:
-        rows = list(csv.DictReader(handle))
-    # Where each number sits beside its point, in points of the page.
-    offsets = [(-16, -11), (-3, -15), (-22, 1), (13, -9), (4, 11), (-10, 8),
-               (0, 9), (0, 9), (0, 9), (0, 9), (0, 9), (-13, 3)]
-    height, top = 8.1, 4.4  # inches: the whole figure, and panel A with its list
-    fig = plt.figure(figsize=(WIDTH, height))
-
-    def up(fraction):  # a height within panel A's part, as a fraction of the figure
-        return (height - top + fraction * top) / height
-
-    ax = fig.add_axes([0.085, up(0.42), 0.89, 0.53 * top / height])
-    fig.text(0.02, up(0.975), "A. All twelve models", fontsize=9, fontweight="bold")
-    # The best-for-its-cost line: a model is on it if nothing that trains as
-    # fast or faster has a lower error.
+def cost_front(rows):
+    """The best-for-its-cost line: a model is on it if nothing that trains as fast
+    or faster has a lower error, to two decimals."""
     front = []
     for point in sorted((float(r["training_hours"]), float(r["drag_error_counts"])) for r in rows):
         if not front or point[1] < front[-1][1]:
             front.append(point)
-    ax.step([h for h, _ in front] + [2000], [e for _, e in front] + [front[-1][1]],
-            where="post", color=ORANGE, linewidth=1.3, zorder=2)
-    ax.text(0.03, 1.5, "best for its cost (Pareto front)", color=ORANGE, fontsize=7.5)
-    for number, (row, offset) in enumerate(zip(rows, offsets), 1):
-        x, y = float(row["training_hours"]), float(row["drag_error_counts"])
-        own = row["group"] == "study"
-        ax.scatter(x, y, s=34, color=BLUE if own else GREY, edgecolors="white",
-                   linewidths=0.6, zorder=4 if own else 3)
-        ax.annotate(str(number), (x, y), xytext=offset, textcoords="offset points",
-                    ha="center", va="center", fontsize=7.5,
-                    fontweight="bold" if own else "normal",
-                    arrowprops={"arrowstyle": "-", "color": RULE, "linewidth": 0.7,
-                                "shrinkA": 4, "shrinkB": 3})
-        column, line = divmod(number - 1, 6)
-        hours = f"{x * 3600:.0f} s" if x < 0.02 else (f"{x:.0f} h" if x >= 10 else f"{x:.1f} h")
-        fig.text(0.02 + 0.51 * column, up(0.29 - 0.042 * line),
-                 f"{number}. {row['model'].replace(' (this study)', '')}: {y:.2f}, {hours}",
-                 fontsize=7.3, color=BLUE if own else INK,
-                 fontweight="bold" if own else "normal")
-    ax.set_xscale("log")
-    ax.set_xlim(0.0025, 2000)
-    ax.set_xticks([0.01, 0.1, 1, 10, 100, 1000], ["0.01", "0.1", "1", "10", "100", "1,000"])
-    ax.set_ylim(0, 14.5)
-    ax.grid(color=RULE, linewidth=0.6)
-    ax.set_axisbelow(True)
-    ax.set_xlabel("Training time in device hours (log scale)")
-    ax.set_ylabel("Drag error (counts, lower is better)")
-    # Panel B: the models between 2 and 3 counts, each named.
-    zoom = fig.add_axes([0.085, 0.085, 0.89, 2.75 / height])
-    fig.text(0.02, up(0.0), "B. Zoom: drag error 2 to 3 counts", fontsize=9, fontweight="bold")
-    zoom.step([h for h, _ in front] + [6000], [e for _, e in front] + [front[-1][1]],
+    return front
+
+
+def cost_zoom(zoom, rows, front):
+    """The models between 2 and 3 counts, each named."""
+    ticks = [0.01 / 3600, 1 / 3600, 1 / 60, 1, 24, 1000]
+    names = ["0.01 s", "1 s", "1 min", "1 h", "1 day", "1,000 h"]
+    zoom.step([h for h, _ in front] + [20000], [e for _, e in front] + [front[-1][1]],
               where="post", color=ORANGE, linewidth=1.3, zorder=2)
     # Name, then where its label goes (hours, counts) and how it is aligned.
     labels = {
-        "Gaussian process (this study)": ("Gaussian process", 0.0032, 2.86, "left"),
-        "Stochos DIM-GP": ("Stochos DIM-GP", 0.406, 2.88, "center"),
-        "Stochos Point Transformer": ("Stochos Point Transformer", 7.34, 2.84, "center"),
-        "NVIDIA CANTO": ("NVIDIA CANTO", 384, 2.88, "center"),
-        "ISLA with potential flow": ("ISLA with potential flow", 1100, 2.47, "center"),
-        "GeoTransolver, 10 networks": ("GeoTransolver", 5600, 2.37, "right"),
-        "ISLA, 9 networks": ("ISLA", 1100, 2.10, "center"),
-        "PhysicsX, 5 networks": ("PhysicsX", 90, 2.34, "right"),
-        "Transolver, 5 large networks": ("Transolver, 5 large networks", 90, 2.19, "right"),
+        "Quadratic fit (this study)": ("Quadratic fit", 1.7e-6, 2.86, "left"),
+        "Gaussian process (this study)": ("Gaussian process", 0.0045, 2.87, "center"),
+        "Stochos DIM-GP": ("Stochos DIM-GP", 0.5, 2.93, "center"),
+        "Stochos Point Transformer": ("Stochos Point Transformer", 7.34, 2.63, "center"),
+        "NVIDIA CANTO": ("NVIDIA CANTO", 700, 2.88, "center"),
+        "ISLA with potential flow": ("ISLA with\npotential flow", 17000, 2.53, "right"),
+        "GeoTransolver, 10 networks": ("GeoTransolver", 17000, 2.39, "right"),
+        "ISLA, 9 networks": ("ISLA", 2000, 2.10, "center"),
+        "PhysicsX, 5 networks": ("PhysicsX", 60, 2.34, "right"),
+        "Transolver, 5 large networks": ("Transolver, 5 large networks", 60, 2.19, "right"),
     }
     for row in rows:
         x, y = float(row["training_hours"]), float(row["drag_error_counts"])
@@ -320,20 +289,165 @@ def training_cost(results, out):
                       fontweight="bold" if own else "normal",
                       arrowprops={"arrowstyle": "-", "color": GREY, "linewidth": 0.6,
                                   "shrinkA": 1, "shrinkB": 3})
-    for at_x, text in ((0.18, "16 s to 7 h: 0.01 counts better"),
-                       (30, "7 h to 359 h: 0.56 counts better")):
-        zoom.text(at_x, 2.66, text, ha="center", va="center", fontsize=7.5, color=ORANGE)
+    zoom.text(3e-4, 2.68, "0.01 s to 359 h: 0.56 counts better", ha="center", va="center",
+              fontsize=7.5, color=ORANGE)
     zoom.set_xscale("log")
-    zoom.set_xlim(0.0025, 6000)
-    zoom.set_xticks([0.01, 0.1, 1, 10, 100, 1000], ["0.01", "0.1", "1", "10", "100", "1,000"])
+    zoom.set_xlim(1e-6, 20000)
+    zoom.set_xticks(ticks, names)
+    zoom.minorticks_off()
     zoom.set_ylim(2.0, 3.0)
     zoom.grid(color=RULE, linewidth=0.6)
     zoom.set_axisbelow(True)
-    zoom.set_xlabel("Training time in device hours (log scale)")
+    zoom.set_xlabel("Training time on the hardware each model used (log scale)")
     zoom.set_ylabel("Drag error (counts)")
+
+
+def training_cost(results, out):
+    with open(results / "training_cost.csv") as handle:
+        rows = list(csv.DictReader(handle))
+    # Where each number sits beside its point, in points of the page.
+    offsets = [(-16, -11), (-3, -15), (-22, 1), (13, -9), (4, 11), (-10, 8),
+               (0, 9), (0, 9), (0, 9), (0, 9), (0, 9), (0, 9), (-13, 3)]
+    height, top = 8.3, 4.6  # inches: the whole figure, and panel A with its list
+    fig = plt.figure(figsize=(WIDTH, height))
+    ticks = [0.01 / 3600, 1 / 3600, 1 / 60, 1, 24, 1000]
+    names = ["0.01 s", "1 s", "1 min", "1 h", "1 day", "1,000 h"]
+
+    def up(fraction):  # a height within panel A's part, as a fraction of the figure
+        return (height - top + fraction * top) / height
+
+    def spent(hours):
+        if hours < 1e-4:
+            return f"{hours * 3600:.2f} s"
+        if hours < 0.02:
+            return f"{hours * 3600:.0f} s"
+        return f"{hours:.0f} h" if hours >= 10 else f"{hours:.1f} h"
+
+    ax = fig.add_axes([0.085, up(0.44), 0.89, 0.51 * top / height])
+    fig.text(0.02, up(0.975), "A. All thirteen models", fontsize=9, fontweight="bold")
+    front = cost_front(rows)
+    ax.step([h for h, _ in front] + [3000], [e for _, e in front] + [front[-1][1]],
+            where="post", color=ORANGE, linewidth=1.3, zorder=2)
+    ax.text(3e-5, 1.5, "best for its cost (Pareto front)", color=ORANGE, fontsize=7.5)
+    for number, (row, offset) in enumerate(zip(rows, offsets), 1):
+        x, y = float(row["training_hours"]), float(row["drag_error_counts"])
+        own = row["group"] == "study"
+        ax.scatter(x, y, s=34, color=BLUE if own else GREY, edgecolors="white",
+                   linewidths=0.6, zorder=4 if own else 3)
+        ax.annotate(str(number), (x, y), xytext=offset, textcoords="offset points",
+                    ha="center", va="center", fontsize=7.5,
+                    fontweight="bold" if own else "normal",
+                    arrowprops={"arrowstyle": "-", "color": RULE, "linewidth": 0.7,
+                                "shrinkA": 4, "shrinkB": 3})
+        column, line = divmod(number - 1, 7)
+        fig.text(0.02 + 0.51 * column, up(0.305 - 0.040 * line),
+                 f"{number}. {row['model'].replace(' (this study)', '')}: {y:.2f}, {spent(x)}",
+                 fontsize=7.3, color=BLUE if own else INK,
+                 fontweight="bold" if own else "normal")
+    ax.set_xscale("log")
+    ax.set_xlim(1e-6, 3000)
+    ax.set_xticks(ticks, names)
+    ax.minorticks_off()
+    ax.set_ylim(0, 14.5)
+    ax.grid(color=RULE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Training time on the hardware each model used (log scale)")
+    ax.set_ylabel("Drag error (counts, lower is better)")
+    zoom = fig.add_axes([0.085, 0.083, 0.89, 2.75 / height])
+    fig.text(0.02, up(0.0), "B. Zoom: drag error 2 to 3 counts", fontsize=9, fontweight="bold")
+    cost_zoom(zoom, rows, front)
     fig.text(0.02, 0.008, "Blue: this study. Grey: public leaderboard. Orange: best for its cost. "
-             "Hours on different hardware show scale only.", fontsize=7, color=MUTED)
+             "Times on different hardware show scale only.", fontsize=7, color=MUTED)
     save(fig, out, "training_cost.png")
+    if FORMAT == "pdf":  # the zoom alone, for the paper
+        fig = plt.figure(figsize=(WIDTH, 3.0))
+        cost_zoom(fig.add_axes([0.085, 0.145, 0.89, 0.835]), rows, front)
+        save(fig, out, "training_cost_zoom.png")
+
+
+LIST_NAMES = {"full": "full", "medium": "medium", "scarce": "scarce",
+              "super_scarce": "super scarce", "geometry": "geometry", "high_drag": "high drag",
+              "low_drag": "low drag", "rear_separation": "rear separation",
+              "image_wake": "image wake"}
+
+
+def lists_overview(results, out):
+    """The Gaussian process beside every leaderboard entry on 24 official lists."""
+    import summarize
+    rows = summarize.list_rows(summarize.leaderboard())
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.95))
+    fig.subplots_adjust(left=0.165, right=0.99, top=0.82, bottom=0.145, wspace=0.62)
+    for ax, title in zip(axes, ("DrivAerML", "AhmedML", "WindsorML")):
+        mine = [r for r in rows if r["data"] == title]
+        for y, r in enumerate(mine):
+            ax.hlines(y, r["entries"][0], r["entries"][-1], color=RULE, linewidth=0.9, zorder=1)
+            ax.scatter(r["entries"], [y] * len(r["entries"]), s=11, color=GREY, linewidths=0,
+                       alpha=0.75, zorder=2)
+            ax.vlines(r["median"], y - 0.3, y + 0.3, color=INK, linewidth=1.3, zorder=3)
+            ax.scatter(r["error"], y, s=30, color=BLUE, edgecolors="white", linewidths=0.6,
+                       zorder=4)
+        ax.set_yticks(range(len(mine)), [f"{LIST_NAMES[r['list']]}, {r['train']}" for r in mine])
+        ax.set_ylim(len(mine) - 0.5, -0.5)
+        ax.tick_params(axis="y", length=0)
+        ax.set_xscale("log")
+        ax.set_xlim(1.7, 130)
+        ax.set_xticks([2, 5, 10, 20, 50, 100], ["2", "5", "10", "20", "50", "100"])
+        ax.minorticks_off()
+        ax.grid(axis="x", color=RULE, linewidth=0.5)
+        ax.set_axisbelow(True)
+        ax.spines["left"].set_visible(False)
+        ax.set_title(title, pad=5, fontweight="bold")
+    fig.text(0.58, 0.02, "Mean drag error in counts, log scale (lower is better)", fontsize=8,
+             ha="center")
+    for x, marker, size, color, text in ((0.012, "o", 30, BLUE, "Gaussian process (this study)"),
+                                         (0.312, "o", 13, GREY, "leaderboard entry"),
+                                         (0.492, "|", 60, INK, "middle (median) entry")):
+        fig.add_artist(plt.Line2D([x], [0.965], marker=marker, markersize=size ** 0.5, color=color,
+                                  linestyle="none", markeredgewidth=1.3 if marker == "|" else 0))
+        fig.text(x + 0.014, 0.965, text, fontsize=7.5, va="center")
+    fig.text(0.995, 0.965, "labels: list, training cars", fontsize=7.5, va="center", ha="right",
+             color=MUTED)
+    save(fig, out, "lists_overview.png")
+
+
+def picking_more(results, out):
+    """Share of 200 starts that have found a winner, against cars picked."""
+    import summarize
+    games = summarize.picks()
+    styles = {"improvement": (BLUE, "-", "Gaussian process, Expected Improvement"),
+              "line": (ORANGE, "-", "straight-line fit, lowest predicted"),
+              "forest": ("#5b8c5a", "-", "random forest, lowest predicted"),
+              "fingerprint": (BLUE, ":", "Gaussian process on the shape fingerprint")}
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.6), sharey=True)
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.75, bottom=0.165, wspace=0.09)
+    counts = np.arange(0, 61)
+    for ax, (data, title) in zip(axes, (("drivaerml", "DrivAerML"), ("ahmedml", "AhmedML"),
+                                        ("windsorml-complete", "WindsorML"))):
+        game = games[data]
+        ax.plot(counts, [100 * summarize.blind_by(game["pool_cars"], c) for c in counts],
+                color=GREY, linewidth=1.3, linestyle="--", label="blind picking, exact")
+        for name, (color, line, label) in styles.items():
+            if name not in game["pickers"]:
+                continue
+            cars = np.array([np.inf if c is None else c for c in game["pickers"][name]["cars"]])
+            ax.plot(counts, [100 * (cars <= c).mean() for c in counts], color=color,
+                    linestyle=line, linewidth=1.4, label=label)
+        ax.axvline(game["mark"], color=INK, linewidth=0.7, linestyle=(0, (4, 3)))
+        ax.text(game["mark"] + 1, 3, f"mark {game['mark']}", fontsize=7)
+        ax.set_title(f"{title}, {game['pool_cars']} cars", pad=5)
+        ax.set_xlim(0, 60)
+        ax.set_ylim(0, 102)
+        ax.set_xticks(range(0, 61, 10))
+        ax.grid(color=RULE, linewidth=0.5)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("Starts with a winner (%)")
+    axes[1].set_xlabel("Cars picked, including the 10 random start cars")
+    handles, labels = axes[0].get_legend_handles_labels()
+    order = [1, 2, 3, 4, 0]
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper left",
+               bbox_to_anchor=(0.0, 1.015), ncol=2, frameon=False, handlelength=2.0,
+               columnspacing=1.6, labelspacing=0.3)
+    save(fig, out, "picking_more.png")
 
 
 class Tables:
@@ -482,7 +596,10 @@ def main():
     parser.add_argument("--cars-dir", type=Path)
     parser.add_argument("--results", type=Path, default=REPO / "results")
     parser.add_argument("--out", type=Path, default=REPO / "results/figures")
+    parser.add_argument("--format", choices=["png", "pdf"], default="png")
     args = parser.parse_args()
+    global FORMAT
+    FORMAT = args.format
     args.out.mkdir(parents=True, exist_ok=True)
 
     pipeline(args.results, args.out)
@@ -490,10 +607,14 @@ def main():
     picking_game(args.results, args.out)
     geometry_split(args.results, args.out)
     training_cost(args.results, args.out)
+    lists_overview(args.results, args.out)
+    picking_more(args.results, args.out)
     if args.data_dir:
         tables = Tables(args.data_dir)
         cars = args.cars_dir or args.data_dir
         split_traps(tables, args.out)
+        if FORMAT == "pdf":
+            return
         surface_pressure(cars, args.out)
         shape_comparison(cars, tables, args.out)
 

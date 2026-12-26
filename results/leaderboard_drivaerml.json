@@ -1,0 +1,162 @@
+{
+ "source": "https://fluidsbench.org/releases/fluidsbench-dec2026-v2/",
+ "what": "Mean absolute drag error in counts, against DrivAerML's published drag, of every leaderboard entry on its eight official lists, worked out from each entry's published drag for each test car. NVIDIA CANTO was added to the leaderboard's repository on 5 December 2026 and is not in the release, so it is not counted in the median.",
+ "lists": {
+  "full": {
+   "entries": 8,
+   "median": 2.303,
+   "errors": {
+    "physicsnemo-transolver-drivaerml-full-v1": 2.187,
+    "physicsnemo-isla-drivaerml-full-v1": 2.285,
+    "physicsnemo-geotransolver-drivaerml-full-v1": 2.293,
+    "px-cqt-nf-ensemble-drivaerml-full-v1": 2.294,
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-full-v1": 2.312,
+    "nvidia-canto-drivaerml-full-v1": 2.715,
+    "stochos-graph-drivaerml-full-v1": 2.746,
+    "stochos-dimgp-drivaerml-full-v1": 2.798,
+    "physicsnemo-globe-drivaerml-full-v1": 4.412
+   }
+  },
+  "medium": {
+   "entries": 7,
+   "median": 3.257,
+   "errors": {
+    "physicsnemo-transolver-drivaerml-medium-v1": 2.91,
+    "physicsnemo-geotransolver-drivaerml-medium-v1": 2.952,
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-medium-v1": 3.188,
+    "physicsnemo-isla-drivaerml-medium-v1": 3.257,
+    "stochos-graph-drivaerml-medium-v1": 3.366,
+    "stochos-dimgp-drivaerml-medium-v1": 3.683,
+    "physicsnemo-globe-drivaerml-medium-v1": 4.307
+   }
+  },
+  "scarce": {
+   "entries": 8,
+   "median": 3.99,
+   "errors": {
+    "physicsnemo-geotransolver-pretrained-syn-drivaerml-scarce-v1": 3.541,
+    "physicsnemo-geotransolver-drivaerml-scarce-v1": 3.711,
+    "physicsnemo-transolver-drivaerml-scarce-v1": 3.854,
+    "physicsnemo-isla-drivaerml-scarce-v1": 3.96,
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-scarce-v1": 4.02,
+    "stochos-graph-drivaerml-scarce-v1": 4.623,
+    "physicsnemo-globe-drivaerml-scarce-v1": 5.867,
+    "stochos-dimgp-drivaerml-scarce-v1": 5.913
+   }
+  },
+  "super_scarce": {
+   "entries": 9,
+   "median": 15.01,
+   "errors": {
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-super-scarce-v1": 11.804,
+    "physicsnemo-globe-pretrained-fb-drivaerml-super-scarce-v1": 12.34,
+    "physicsnemo-globe-drivaerml-super-scarce-v1": 12.34,
+    "physicsnemo-isla-drivaerml-super-scarce-v1": 13.912,
+    "physicsnemo-geotransolver-drivaerml-super-scarce-v1": 15.01,
+    "physicsnemo-transolver-drivaerml-super-scarce-v1": 15.43,
+    "stochos-graph-drivaerml-super-scarce-v1": 30.926,
+    "stochos-dimgp-drivaerml-super-scarce-v1": 36.756,
+    "polygon-geometry-mlp-super-scarce-surface-v1": 64.657
+   }
+  },
+  "geometry": {
+   "entries": 5,
+   "median": 3.032,
+   "errors": {
+    "physicsnemo-geotransolver-drivaerml-geometry-v1": 2.88,
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-geometry-v1": 2.969,
+    "physicsnemo-transolver-drivaerml-geometry-v1": 3.032,
+    "physicsnemo-isla-drivaerml-geometry-v1": 3.115,
+    "physicsnemo-globe-drivaerml-geometry-v1": 4.678
+   }
+  },
+  "high_drag": {
+   "entries": 5,
+   "median": 5.171,
+   "errors": {
+    "physicsnemo-transolver-drivaerml-high-drag-v1": 4.055,
+    "physicsnemo-geotransolver-drivaerml-high-drag-v1": 4.109,
+    "physicsnemo-isla-drivaerml-high-drag-v1": 5.171,
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-high-drag-v1": 5.264,
+    "physicsnemo-globe-drivaerml-high-drag-v1": 7.097
+   }
+  },
+  "low_drag": {
+   "entries": 5,
+   "median": 2.46,
+   "errors": {
+    "physicsnemo-transolver-drivaerml-low-drag-v1": 1.944,
+    "physicsnemo-geotransolver-drivaerml-low-drag-v1": 2.302,
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-low-drag-v1": 2.46,
+    "physicsnemo-globe-drivaerml-low-drag-v1": 2.754,
+    "physicsnemo-isla-drivaerml-low-drag-v1": 2.762
+   }
+  },
+  "rear_separation": {
+   "entries": 5,
+   "median": 2.689,
+   "errors": {
+    "physicsnemo-isla-drivaerml-rear-separation-v1": 2.294,
+    "physicsnemo-isla-potential-flow-hybrid-drivaerml-rear-separation-v1": 2.598,
+    "physicsnemo-geotransolver-drivaerml-rear-separation-v1": 2.689,
+    "physicsnemo-transolver-drivaerml-rear-separation-v1": 3.027,
+    "physicsnemo-globe-drivaerml-rear-separation-v1": 5.114
+   }
+  }
+ },
+ "best_entry_full": {
+  "entry": "physicsnemo-transolver-drivaerml-full-v1",
+  "cd": {
+   "11": 0.3442139,
+   "12": 0.2529198,
+   "19": 0.3263544,
+   "20": 0.2695746,
+   "24": 0.2873484,
+   "26": 0.2627407,
+   "29": 0.312303,
+   "41": 0.2899613,
+   "55": 0.2616221,
+   "59": 0.2707317,
+   "108": 0.3117853,
+   "124": 0.2560329,
+   "127": 0.3022759,
+   "133": 0.2820246,
+   "142": 0.2427742,
+   "158": 0.2696926,
+   "173": 0.3417779,
+   "180": 0.3210237,
+   "187": 0.3077759,
+   "188": 0.2421454,
+   "197": 0.2904562,
+   "199": 0.2750397,
+   "203": 0.2887586,
+   "205": 0.3118844,
+   "207": 0.2331862,
+   "208": 0.2696083,
+   "210": 0.2801476,
+   "215": 0.3002801,
+   "222": 0.2413076,
+   "226": 0.3285742,
+   "258": 0.3353781,
+   "263": 0.2545702,
+   "280": 0.3055733,
+   "284": 0.239875,
+   "290": 0.2921994,
+   "322": 0.2846239,
+   "337": 0.2682053,
+   "350": 0.3147468,
+   "354": 0.2835885,
+   "363": 0.3052675,
+   "372": 0.266697,
+   "382": 0.3059891,
+   "387": 0.3372264,
+   "405": 0.2708376,
+   "410": 0.2814432,
+   "424": 0.2557371,
+   "428": 0.2689114,
+   "429": 0.3074881,
+   "436": 0.3093217,
+   "472": 0.2352228
+  }
+ }
+}

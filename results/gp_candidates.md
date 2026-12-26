@@ -6,7 +6,8 @@ Read time: about 3 minutes.
 
 **No. The best of ten variations of the Gaussian process, picked without the test
 cars, has 2.84 counts of drag error on the 50 test cars. The current model has 2.76.
-The headline and Figure 8 stay as they were.**
+The headline and Figure 8 stay as they were.** (On 26 December a quadratic fit was added to
+Figure 8 as a separate check: [more_models.md](more_models.md).)
 
 The rest of this page is in the order it was written: the list and the rule, then
 the scores and the pick, then the one test. Each part was committed before the next

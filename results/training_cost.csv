@@ -8,6 +8,7 @@ model,group,drag_error_counts,training_hours,source
 "Stochos Point Transformer",leaderboard,2.75,7.34,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=stochos-graph-drivaerml-full-v1"
 "Stochos DIM-GP",leaderboard,2.80,0.406,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=stochos-dimgp-drivaerml-full-v1"
 "GLOBE, 3 networks",leaderboard,4.41,713.4,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=physicsnemo-globe-drivaerml-full-v1"
+"Quadratic fit (this study)",study,2.75,0.0000028,"scripts/simple_models.py, 0.01 s on an Apple M2 Pro laptop"
 "Gaussian process (this study)",study,2.76,0.0045,"scripts/simple_model.py, 16 s on an Apple M2 Pro laptop"
 "Transolver, 1 small network (this study)",study,5.05,1.73,"results/main/"
 "MeshGraphNet, 1 small network (this study)",study,13.09,4.33,"results/main/"

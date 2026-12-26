@@ -1,12 +1,14 @@
-# Which car should we simulate next? (25 Dec 2026)
+# Which car should we simulate next? (25 Dec 2026, later checks added 26 Dec)
 
-Read time for the plain part: about 17 minutes. The full detail follows it.
+Read time for the plain part: about 18 minutes. The full detail follows it.
 
 ## The answer in plain words
 
 **Two neural models predict surface air pressure on a car well enough to pass their marks. Neither of our two neural models predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; the yardstick, blind picking with no model (random names drawn from a hat), averages about 67.**
 
-Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards. On six further official lists, the Gaussian process passes its mark on three and misses on three. Its strength is cost. Of the twelve models we could place by training time, the Gaussian process is the cheapest to train (16 seconds on a laptop, against hundreds of graphics-card hours for the most accurate network) and the most accurate of those trained in under one hour, though the only other one of those is just 0.04 counts behind. With only 67 training cars it placed 2nd of 9 (6th of 8 with 133, and it failed badly with 11).
+Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards. On six further official lists, the Gaussian process passes its mark on three and misses on three. Its strength is cost: it trains in 16 seconds on a laptop, against hundreds of graphics-card hours for the most accurate network. A still simpler model, a quadratic fit, does equally well (2.75 counts) in about 0.01 seconds. With only 67 training cars it placed 2nd of 9 (6th of 8 with 133, and it failed badly with 11).
+
+**Later checks set limits to this.** On two more public datasets with simpler car shapes, the same Gaussian process passes its mark on only 1 of 16 lists. Picking still works on all three datasets, from 200 new starts on each, and a straight-line fit picks about as well. See [Later checks](#later-checks-two-more-datasets-more-simple-models-more-starts).
 
 On unusual shapes held out of training, both neural models got worse and the Gaussian process stayed at about 3 drag counts.
 
@@ -159,12 +161,13 @@ The smaller official training sets (11, 67 and 133 cars) are not random: they we
 
 ### Accuracy beside training cost
 
-Four of the twelve models are on the best-for-its-cost line: the simple model
-(2.76 counts, 16 seconds), Stochos Point Transformer (2.75, 7 hours), PhysicsX
-(2.29, 323 hours) and the five large Transolver networks (2.19, 359 hours). The
-step from the first to the second buys 0.01 counts. Only two models train in
-under one hour, the simple model and Stochos DIM-GP (2.80), and 0.04 counts is
-too small a gap to call one of them better.
+Three of the thirteen models are on the best-for-its-cost line: a quadratic fit
+(2.75 counts, 0.01 seconds), PhysicsX (2.29, 323 hours) and the five large
+Transolver networks (2.19, 359 hours). The quadratic fit was added on 26 December
+as a check. It uses the 16 design numbers, their squares and their pairwise
+products. The Gaussian process (2.76, 16 seconds) sits 0.01 counts above the line,
+which is too small a gap to call either one better. The same goes for Stochos
+DIM-GP (2.80), the only leaderboard entry that trains in under one hour.
 
 The simple model sits about half a count behind the best entry (2.76 against
 2.19) and trains in 16 seconds on a laptop, against hundreds of graphics-card
@@ -194,10 +197,10 @@ Studies scored on other test cars are not plotted.
 ![Drag error against training time](figures/training_cost.png)
 
 *Figure 8. Mean drag error on the 50 shared test cars against training time, on a
-log scale: all twelve models (A) and a zoom on the nine between 2 and 3 counts
+log scale: all thirteen models (A) and a zoom on the ten between 2 and 3 counts
 (B). The orange line is the best for its cost (the Pareto front): no model
-that trains as fast or faster is more accurate. The Gaussian process is the
-cheapest model on that line and the most accurate one trained in under one hour.
+that trains as fast or faster is more accurate. The quadratic fit is the cheapest
+model on that line, and the Gaussian process is level with it.
 The numbers for each point are in [training_cost.csv](training_cost.csv), with
 their sources.*
 
@@ -271,11 +274,46 @@ closer. On the rear-separation list it is 0.82 counts above the median. So the
 close result on the main split does not carry over to every way of choosing the
 training cars. Details are in [other_lists.md](other_lists.md).
 
+### Later checks: two more datasets, more simple models, more starts
+
+**The close result does not carry over to two simpler car shapes. Picking does.**
+The rules and marks for these checks were committed first, and every score is in
+[more_models.md](more_models.md).
+
+- **Two more datasets.** [AhmedML](https://arxiv.org/abs/2407.20801) reshapes a
+  plain block, [WindsorML](https://arxiv.org/abs/2407.19320) a simplified car. With
+  the same kind of mark, the Gaussian process passes on 1 of 8 AhmedML lists and
+  none of 8 WindsorML lists.
+- **Why.** On DrivAerML a plain straight-line fit already explains 96% of the
+  differences in drag between test cars. On AhmedML it explains 76%, and on
+  WindsorML 32%. The less simply drag follows the design numbers, the further the
+  simple model falls behind the networks.
+- **Other simple models.** On DrivAerML's main list a quadratic fit is level with the
+  Gaussian process (2.75 against 2.76 counts). With only 11 training cars a
+  straight-line fit is far better (14.19 against 35.91).
+- **Picking from 200 new starts.** The Gaussian process finds one of the five
+  lowest-drag cars after a median of 14 cars on DrivAerML, 16 on AhmedML and 19 on
+  WindsorML. Blind picking needs 52, 52 and 36. A straight-line fit needs 12, 11 and
+  19, so the picking does not depend on the Gaussian process.
+- **One correction.** WindsorML's summary table leaves out one of its design numbers.
+  We found this after the first scores, added the number and scored again. The result
+  is no pass either way.
+
+![The Gaussian process on 24 lists beside the leaderboard](figures/lists_overview.png)
+
+*Figure 9. The Gaussian process on all official lists of three datasets, beside every
+leaderboard entry on the same list. Lower is better.*
+
+![Share of 200 starts that have found a winner](figures/picking_more.png)
+
+*Figure 10. The picking game from 200 new starts: the share of starts that have found
+one of the five lowest-drag cars, against the number of cars picked.*
+
 ### Networks that predict the flow
 
 [Transolver](https://arxiv.org/abs/2402.02366) groups points that behave alike, so a network can handle a large surface. [GeoTransolver](https://arxiv.org/abs/2512.20399) also feeds the car's shape into every layer. AB-UPT and Transolver-3 are built to predict all of the simulation's millions of cells. [MeshGraphNet](https://arxiv.org/abs/2010.03409) passes messages between neighbouring points.
 
-The best entry leads the Gaussian process by 0.57 counts. Redrawing the 50 cars at random many times puts that lead between 0.01 and 1.19 counts, so it is small and only just clear of zero. For the next four entries the range includes zero. On the 97 unusual cars of the out-of-range split, the four best entries score 2.88 to 3.11 counts and the Gaussian process 2.99, which is level.
+The best entry leads the Gaussian process by 0.57 counts. Redrawing the 50 cars at random many times puts that lead between 0.02 and 1.20 counts, so it is small and only just clear of zero. For the next four entries the range includes zero. On the 97 unusual cars of the out-of-range split, the four best entries score 2.88 to 3.11 counts and the Gaussian process 2.99, which is level.
 
 Our small networks do not show the limits of neural models. The same Transolver design, made larger, trained on full surface data and averaged over five trainings, has less than half the error of ours.
 
@@ -340,7 +378,7 @@ The shape fingerprint is a small graph encoder that turns a car's shape into 48 
 
 ![Cars needed to find one of the five lowest-drag cars](figures/picking_game.png)
 
-*Figure 9. Cars picked before the first winner, one dot per start. Bar: median; box: middle half of starts; open triangles: no winner by 60 cars. Blind picking is simulated over the whole pool; its exact median is 52.*
+*Figure 11. Cars picked before the first winner, one dot per start. Bar: median; box: middle half of starts; open triangles: no winner by 60 cars. Blind picking is simulated over the whole pool; its exact median is 52.*
 
 The numbers behind the chart are in [picking_game.md](picking_game.md) and [picking_game.json](picking_game.json).
 
@@ -355,6 +393,8 @@ The numbers behind the chart are in [picking_game.md](picking_game.md) and [pick
 - DrivAerML paper, 2024: https://arxiv.org/abs/2408.11969
 - DrivAerML data card and splits: https://huggingface.co/datasets/neashton/drivaerml
 - Emmi AI thinned copy: https://huggingface.co/datasets/mistralai/DrivAerML_subsampled_10x
+- AhmedML paper, 2024: https://arxiv.org/abs/2407.20801
+- WindsorML paper, 2024: https://arxiv.org/abs/2407.19320
 - PhysicsNeMo: https://github.com/NVIDIA/physicsnemo
 - Transolver: https://arxiv.org/abs/2402.02366
 - MeshGraphNet: https://arxiv.org/abs/2010.03409
