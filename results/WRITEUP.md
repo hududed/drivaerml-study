@@ -159,15 +159,6 @@ The smaller official training sets (11, 67 and 133 cars) are not random: they we
 
 ### Accuracy beside training cost
 
-![Drag error against training time](figures/training_cost.png)
-
-*Figure 8. Mean drag error on the 50 shared test cars against training time, on a
-log scale. The orange line is the best for its cost (the Pareto front): no model
-that trains as fast or faster is more accurate. The Gaussian process is the
-cheapest model on that line and the most accurate one trained in under one hour.
-The numbers for each point are in [training_cost.csv](training_cost.csv), with
-their sources.*
-
 Four of the twelve models are on the best-for-its-cost line: the simple model
 (2.76 counts, 16 seconds), Stochos Point Transformer (2.75, 7 hours), PhysicsX
 (2.29, 323 hours) and the five large Transolver networks (2.19, 359 hours). The
@@ -199,6 +190,16 @@ plotted because it gives a percentage and not counts:
 [Jing et al.](https://arxiv.org/abs/2612.23272) report 1.01% drag error after 17
 graphics-card hours with 399 training cars, where the simple model has 0.94%.
 Studies scored on other test cars are not plotted.
+
+![Drag error against training time](figures/training_cost.png)
+
+*Figure 8. Mean drag error on the 50 shared test cars against training time, on a
+log scale: all twelve models (A) and a zoom on the nine between 2 and 3 counts
+(B). The orange line is the best for its cost (the Pareto front): no model
+that trains as fast or faster is more accurate. The Gaussian process is the
+cheapest model on that line and the most accurate one trained in under one hour.
+The numbers for each point are in [training_cost.csv](training_cost.csv), with
+their sources.*
 
 ### The other six official lists
 

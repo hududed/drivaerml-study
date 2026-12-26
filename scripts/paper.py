@@ -40,7 +40,8 @@ figure { margin: 8pt 0 10pt; break-inside: avoid; text-align: center; }
 figure img { max-width: 100%; }
 img[src$="surface_pressure.png"] { width: 54%; }
 img[src$="shape_comparison.png"] { width: 66%; }
-img[src$="training_cost.png"], img[src$="related_work_drag_error.png"] { width: 88%; }
+img[src$="related_work_drag_error.png"] { width: 88%; }
+img[src$="training_cost.png"] { width: 86%; }
 img[src$="split_traps.png"] { width: 90%; }
 figcaption { font-size: 8.4pt; line-height: 1.35; color: #444; text-align: left; margin-top: 4pt; }
 table { border-collapse: collapse; width: 100%; font-size: 8.2pt; line-height: 1.3;

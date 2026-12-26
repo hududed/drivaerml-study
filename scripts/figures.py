@@ -249,8 +249,14 @@ def training_cost(results, out):
     # Where each number sits beside its point, in points of the page.
     offsets = [(-16, -11), (-3, -15), (-22, 1), (13, -9), (4, 11), (-10, 8),
                (0, 9), (0, 9), (0, 9), (0, 9), (0, 9), (-13, 3)]
-    fig = plt.figure(figsize=(WIDTH, 4.4))
-    ax = fig.add_axes([0.085, 0.42, 0.89, 0.555])
+    height, top = 8.1, 4.4  # inches: the whole figure, and panel A with its list
+    fig = plt.figure(figsize=(WIDTH, height))
+
+    def up(fraction):  # a height within panel A's part, as a fraction of the figure
+        return (height - top + fraction * top) / height
+
+    ax = fig.add_axes([0.085, up(0.42), 0.89, 0.53 * top / height])
+    fig.text(0.02, up(0.975), "A. All twelve models", fontsize=9, fontweight="bold")
     # The best-for-its-cost line: a model is on it if nothing that trains as
     # fast or faster has a lower error.
     front = []
@@ -272,7 +278,7 @@ def training_cost(results, out):
                                 "shrinkA": 4, "shrinkB": 3})
         column, line = divmod(number - 1, 6)
         hours = f"{x * 3600:.0f} s" if x < 0.02 else (f"{x:.0f} h" if x >= 10 else f"{x:.1f} h")
-        fig.text(0.02 + 0.51 * column, 0.29 - 0.042 * line,
+        fig.text(0.02 + 0.51 * column, up(0.29 - 0.042 * line),
                  f"{number}. {row['model'].replace(' (this study)', '')}: {y:.2f}, {hours}",
                  fontsize=7.3, color=BLUE if own else INK,
                  fontweight="bold" if own else "normal")
@@ -284,7 +290,48 @@ def training_cost(results, out):
     ax.set_axisbelow(True)
     ax.set_xlabel("Training time in device hours (log scale)")
     ax.set_ylabel("Drag error (counts, lower is better)")
-    fig.text(0.02, 0.018, "Blue: this study. Grey: public leaderboard. Orange: best for its cost. "
+    # Panel B: the models between 2 and 3 counts, each named.
+    zoom = fig.add_axes([0.085, 0.085, 0.89, 2.75 / height])
+    fig.text(0.02, up(0.0), "B. Zoom: drag error 2 to 3 counts", fontsize=9, fontweight="bold")
+    zoom.step([h for h, _ in front] + [6000], [e for _, e in front] + [front[-1][1]],
+              where="post", color=ORANGE, linewidth=1.3, zorder=2)
+    # Name, then where its label goes (hours, counts) and how it is aligned.
+    labels = {
+        "Gaussian process (this study)": ("Gaussian process", 0.0032, 2.86, "left"),
+        "Stochos DIM-GP": ("Stochos DIM-GP", 0.406, 2.88, "center"),
+        "Stochos Point Transformer": ("Stochos Point Transformer", 7.34, 2.84, "center"),
+        "NVIDIA CANTO": ("NVIDIA CANTO", 384, 2.88, "center"),
+        "ISLA with potential flow": ("ISLA with potential flow", 1100, 2.47, "center"),
+        "GeoTransolver, 10 networks": ("GeoTransolver", 5600, 2.37, "right"),
+        "ISLA, 9 networks": ("ISLA", 1100, 2.10, "center"),
+        "PhysicsX, 5 networks": ("PhysicsX", 90, 2.34, "right"),
+        "Transolver, 5 large networks": ("Transolver, 5 large networks", 90, 2.19, "right"),
+    }
+    for row in rows:
+        x, y = float(row["training_hours"]), float(row["drag_error_counts"])
+        if not 2.0 <= y <= 3.0:
+            continue
+        name, at_x, at_y, side = labels[row["model"]]
+        own = row["group"] == "study"
+        zoom.scatter(x, y, s=34, color=BLUE if own else GREY, edgecolors="white",
+                     linewidths=0.6, zorder=4 if own else 3)
+        zoom.annotate(f"{name} {y:.2f}", (x, y), xytext=(at_x, at_y), ha=side, va="center",
+                      fontsize=7.5, color=BLUE if own else INK,
+                      fontweight="bold" if own else "normal",
+                      arrowprops={"arrowstyle": "-", "color": GREY, "linewidth": 0.6,
+                                  "shrinkA": 1, "shrinkB": 3})
+    for at_x, text in ((0.18, "16 s to 7 h: 0.01 counts better"),
+                       (30, "7 h to 359 h: 0.56 counts better")):
+        zoom.text(at_x, 2.66, text, ha="center", va="center", fontsize=7.5, color=ORANGE)
+    zoom.set_xscale("log")
+    zoom.set_xlim(0.0025, 6000)
+    zoom.set_xticks([0.01, 0.1, 1, 10, 100, 1000], ["0.01", "0.1", "1", "10", "100", "1,000"])
+    zoom.set_ylim(2.0, 3.0)
+    zoom.grid(color=RULE, linewidth=0.6)
+    zoom.set_axisbelow(True)
+    zoom.set_xlabel("Training time in device hours (log scale)")
+    zoom.set_ylabel("Drag error (counts)")
+    fig.text(0.02, 0.008, "Blue: this study. Grey: public leaderboard. Orange: best for its cost. "
              "Hours on different hardware show scale only.", fontsize=7, color=MUTED)
     save(fig, out, "training_cost.png")
 
