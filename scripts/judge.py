@@ -5,6 +5,7 @@
     judge.py net --run-dir runs/NAME --on val|test
     judge.py baseline --split medium
     judge.py chosen --split full|medium|scarce
+    judge.py tables --data drivaerml|ahmedml|windsorml --on val|test
     judge.py table --out results.md
 
 --on val may be run any number of times and is what tuning looks at. --on test
@@ -149,6 +150,35 @@ def score_chosen(split, fingerprint):
     })
 
 
+def score_tables(data, on):
+    """Every simple model on every official list of one dataset, on published drag."""
+    import simple_models
+
+    for split in simple_models.LISTS[data]:
+        prefix = "" if data == "drivaerml" else f"{data}_"
+        train = simple_models.cars(data, split, "train")
+        cars = simple_models.cars(data, split, on, judge=True)
+        for name, fit in simple_models.MODELS.items():
+            path = score_path(prefix + split, on, name)
+            if on == "test" and (path.exists() or (REPO_SCORES / path.name).exists()):
+                print(f"passed over: {path.name} has its one test score")
+                continue
+            started = time.perf_counter()
+            predict, chosen = fit(train["design"], train["cd"])
+            seconds = time.perf_counter() - started
+            rows = [{"run": n, "cd": float(cd), "cd_published": float(true)}
+                    for n, cd, true in zip(cars["runs"], predict(cars["design"]), cars["cd"])]
+            save(prefix + split, on, name, {
+                "model": name, "data": data, "split": split, "on": on,
+                "number_of_cars": len(rows), "train_cars": len(train["runs"]),
+                "cars_left_out": train["left_out"] + cars["left_out"],
+                "settings_chosen": chosen, "fit_seconds": round(seconds, 2),
+                "drag_error_counts_vs_published":
+                    counts([r["cd"] - r["cd_published"] for r in rows]),
+                "cars": rows,
+            })
+
+
 def score_net(run_dir, on):
     import nets
 
@@ -200,8 +230,8 @@ def table(out, scores_dir):
     found = {}
     for path in sorted(scores_dir.glob("*.json")):
         result = json.loads(path.read_text())
-        if result.get("seed"):
-            continue  # repeat trainings are tabulated by repeats.py
+        if result.get("seed") or result.get("data"):
+            continue  # repeats and the later simple models are tabulated by summarize.py
         found[(result["split"], result["on"], result["model"])] = result
 
     lines = ["# Scores", "", "Written by `scripts/judge.py table` from the files in `scores/`. "
@@ -262,6 +292,9 @@ def main():
     chosen.add_argument("--split", choices=["full", "medium", "scarce"], required=True)
     chosen.add_argument("--fingerprint", type=Path,
                         help="fingerprints.csv, only for a pick that reads the fingerprint")
+    tables = commands.add_parser("tables")
+    tables.add_argument("--data", choices=["drivaerml", "ahmedml", "windsorml"], required=True)
+    tables.add_argument("--on", choices=["val", "test"], required=True)
     net = commands.add_parser("net")
     net.add_argument("--run-dir", type=Path, required=True)
     net.add_argument("--on", choices=["val", "test"], required=True)
@@ -276,6 +309,8 @@ def main():
         score_baseline(args.split)
     elif args.command == "chosen":
         score_chosen(args.split, args.fingerprint)
+    elif args.command == "tables":
+        score_tables(args.data, args.on)
     elif args.command == "net":
         score_net(args.run_dir, args.on)
     else:

@@ -175,11 +175,18 @@ def random_theory(n=400, winners=5):
     }
 
 
-def run_game(x, drag, winner_set, starts, initial, round_size, max_cars):
+def improvement_picks(x_observed, y_observed, x_candidates, size):
+    gp, target = fit_gp(x_observed, y_observed)
+    return pick_batch(gp, x_observed, target, x_candidates, size)
+
+
+def run_game(x, drag, winner_set, starts, initial, round_size, max_cars,
+             choose=improvement_picks):
+    """Play once for each start (a number of starts, or the start numbers themselves)."""
     n = len(drag)
     rounds = (max_cars - initial) // round_size
     results = []
-    for start in range(starts):
+    for start in range(starts) if isinstance(starts, int) else starts:
         rng = np.random.default_rng(20261224 + start)
         initial_indices = rng.permutation(n)[:initial]
         observed = list(initial_indices)
@@ -191,10 +198,8 @@ def run_game(x, drag, winner_set, starts, initial, round_size, max_cars):
         if cars_needed is None:
             remaining = np.setdiff1d(np.arange(n), np.array(observed), assume_unique=False)
             for _ in range(rounds):
-                x_observed = x[np.array(observed)]
-                y_observed = drag[np.array(observed)]
-                gp, target = fit_gp(x_observed, y_observed)
-                picks = pick_batch(gp, x_observed, target, x[remaining], round_size)
+                known = np.array(observed)
+                picks = choose(x[known], drag[known], x[remaining], round_size)
                 picked = remaining[picks]
                 remaining = np.delete(remaining, picks)
                 for offset, index in enumerate(picked, 1):

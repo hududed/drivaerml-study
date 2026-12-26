@@ -131,3 +131,90 @@ trained four more times on the main split.
   the test cars. No mark is set for it.
 - **If training stops early:** the seeds are trained in order, both models for each
   seed. The report then uses the runs that finished and says how many there are.
+
+## Two more datasets, more simple models and more picking starts (26 Dec 2026, before any of these scores)
+
+Added before any model was scored on a test car of AhmedML or WindsorML, before the
+new simple models were scored on any test car, and before the larger picking game
+was run. The code was tried only on DrivAerML's training and validation cars and on
+the first picking game's 20 starts. No setting is changed after seeing a score, each
+model is scored once per list, and misses are reported the same way as passes.
+
+### The Gaussian process on two more datasets
+
+[AhmedML](https://huggingface.co/datasets/neashton/ahmedml) has 500 simulations of a
+plain car-like block with 8 published design numbers.
+[WindsorML](https://huggingface.co/datasets/neashton/windsorml) has 355 of a simplified
+car with 7, and 344 in its current official lists. Only their small tables of design
+numbers and drag are used.
+
+- **Model:** the Gaussian process of `scripts/simple_model.py`, no setting changed, on
+  every design number each dataset publishes.
+- **Drag:** the published coefficient with one fixed reference area, as on DrivAerML.
+- **Lists:** all eight official lists of each dataset (WindsorML's version 2).
+- **A missing row:** AhmedML publishes no design numbers for run_500, so that car is
+  left out wherever it appears: from the training cars of five lists and from the test
+  cars of `image_wake`. The leaderboard medians below leave it out of the test too.
+- **Mark:** the rule already used on DrivAerML's other six lists. Pass when the error
+  is no more than 0.5 counts above the median leaderboard entry on the same list.
+- **Which true drag:** on WindsorML the leaderboard scores its entries against drag
+  added up from the surface data, which differs from the published drag by about 2.5
+  counts on average. Entries are compared with the truth they were built for, and the
+  Gaussian process with the published drag it learns from. This makes the medians
+  lower, so the marks are harder. The Gaussian process's error against the
+  leaderboard's truth is reported as well, without a mark.
+
+| Dataset | List | Training cars | Test cars | Entries | Leaderboard median | Mark: at most |
+|---|---|---|---|---|---|---|
+| AhmedML | full | 399 | 50 | 12 | 8.624 | 9.124 |
+| AhmedML | medium | 132 | 50 | 10 | 10.709 | 11.209 |
+| AhmedML | scarce | 66 | 50 | 10 | 15.875 | 16.375 |
+| AhmedML | super_scarce | 11 | 50 | 10 | 28.412 | 28.912 |
+| AhmedML | geometry | 349 | 100 | 6 | 9.836 | 10.336 |
+| AhmedML | high_drag | 349 | 100 | 6 | 34.844 | 35.344 |
+| AhmedML | low_drag | 350 | 100 | 6 | 7.085 | 7.585 |
+| AhmedML | image_wake | 350 | 99 | 6 | 63.422 | 63.922 |
+| WindsorML | full | 276 | 35 | 8 | 10.122 | 10.622 |
+| WindsorML | medium | 90 | 35 | 7 | 13.123 | 13.623 |
+| WindsorML | scarce | 45 | 35 | 7 | 15.431 | 15.931 |
+| WindsorML | super_scarce | 7 | 35 | 7 | 42.462 | 42.962 |
+| WindsorML | geometry | 239 | 71 | 5 | 19.338 | 19.838 |
+| WindsorML | high_drag | 239 | 70 | 5 | 41.792 | 42.292 |
+| WindsorML | low_drag | 242 | 67 | 5 | 11.465 | 11.965 |
+| WindsorML | image_wake | 239 | 71 | 5 | 12.135 | 12.635 |
+
+The entries' errors are in `results/leaderboard_other_datasets.json`.
+
+### Four more simple models
+
+- **Models:** a straight-line fit (ordinary least squares), a quadratic fit with a ridge
+  penalty, k nearest neighbours, and the random forest already used on two lists. The
+  code is `scripts/simple_models.py`. The penalty and the number of neighbours are
+  chosen by cross-validation on each list's own training cars.
+- **Lists:** all eight lists of all three datasets, published drag, one score each.
+- **No mark is set.** The question is whether the main result depends on the Gaussian
+  process. On DrivAerML's main list the difference between each model and the Gaussian
+  process is reported with its 95% range from redrawing the test cars 10,000 times. If
+  a range includes zero, the text says that model is level with the Gaussian process.
+
+### The picking game with 200 new starts
+
+- **Starts:** numbers 20 to 219. The first game used 0 to 19. The rules are the same:
+  10 random cars, then 5 per round, up to 60, count to the first of the five
+  lowest-drag cars in the pool.
+- **Pools:** each dataset's official `full` training cars: 400 (DrivAerML), 399
+  (AhmedML) and 276 (WindsorML).
+- **Pickers:** the first game's picker (a Gaussian process and Expected Improvement) on
+  the design numbers; the same Gaussian process taking the five lowest predicted drags;
+  a straight-line fit and a random forest doing the same; and, on DrivAerML only, the
+  first game's picker on the shape fingerprint. The code is `scripts/picking_more.py`.
+- **Mark, for the first game's picker on the design numbers:** a median of 30 cars or
+  fewer on DrivAerML and AhmedML, as before, and of 20 or fewer on WindsorML, the same
+  share of its smaller pool. The other pickers have no mark.
+- **What is reported:** the median with its 95% range from redrawing the starts, and the
+  share of starts that find a winner by the mark, beside blind picking worked out
+  exactly.
+- **Software:** scikit-learn 1.8.0, as pinned in `requirements.txt`. The first game ran
+  on 1.4.2. Its code gives the same medians for the design numbers on both versions (16),
+  and 31 instead of 35 for the fingerprint on 1.8.0, because the kernel fit stops at
+  slightly different points. The recorded result of the first game stays 35.
