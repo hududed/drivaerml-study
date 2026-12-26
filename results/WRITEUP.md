@@ -1,6 +1,6 @@
 # Which car should we simulate next? (25 Dec 2026)
 
-Read time for the plain part: about 16 minutes. The full detail follows it.
+Read time for the plain part: about 17 minutes. The full detail follows it.
 
 ## The answer in plain words
 
@@ -78,7 +78,7 @@ The game replays the 400 training cars with published drag hidden; the five lowe
 
 ### What was tuned, and what was fixed in advance
 
-Sizes, learning rates and passes were fixed in advance; nothing changed after a score. The 34 validation cars were used for one choice only: Gaussian process (1.79 counts) against 5.69 for the other simple-model candidate. Early timing runs tried other sizes, for speed, not accuracy.
+Sizes, learning rates and passes were fixed in advance; nothing changed after a score. For the models in this table the 34 validation cars were used for one choice only: Gaussian process (1.79 counts) against 5.69 for the other simple-model candidate. They were used once more, later, in the section "Can the simple model do better?" below. Early timing runs tried other sizes, for speed, not accuracy.
 
 | Model | Settings | How it was chosen |
 |---|---|---|
@@ -91,7 +91,7 @@ Sizes, learning rates and passes were fixed in advance; nothing changed after a 
 | Picking game | 20 starts; 10 random cars then 5 per round; up to 60 cars; picker Gaussian process: Matern 5/2 + white noise, Expected Improvement, constant liar, no restarts | Fixed before the game, not tuned on winners |
 | All models | Any setting not listed above | Left at the published default (PhysicsNeMo 2.3.0, scikit-learn) |
 
-Nothing was tuned on the test cars: the test cars of each split were read once per model after the marks were written in `PASS_MARKS.md`; the 34 validation cars were used only for the simple-model choice and progress reports; the fingerprint and game settings were fixed before the game.
+Nothing was tuned on the test cars: the test cars of each split were read once per model after the marks were written in `PASS_MARKS.md`; the 34 validation cars were used only for the simple-model choice, progress reports and the later search for a better simple model; the fingerprint and game settings were fixed before the game.
 
 ## Unusual shapes: the out-of-range split
 
@@ -200,6 +200,50 @@ that trains as fast or faster is more accurate. The Gaussian process is the
 cheapest model on that line and the most accurate one trained in under one hour.
 The numbers for each point are in [training_cost.csv](training_cost.csv), with
 their sources.*
+
+### Can the simple model do better?
+
+**Not with the changes tried here. The best of ten variations, picked without the
+test cars, has 2.84 counts of error on those 50 cars, against 2.76 for the current model. The
+headline and Figure 8 stay as they were.**
+
+Figure 8 raises the question: could a better Gaussian process reach the error of the
+large networks (2.19 to 2.29 counts) and still train in minutes on a laptop? We wrote
+down ten variations and a rule for picking one before scoring any of them. Each was
+scored on 434 cars it had not been fitted on: the 400 training cars by 10-fold
+cross-validation (fit on nine tenths, predict the last tenth, ten times over) and the
+34 validation cars. The lowest mean error wins; within 0.02 counts, the simpler one
+wins.
+
+| Model | Cross-validation, 400 cars | Validation, 34 cars | Score, all 434 |
+|---|---|---|---|
+| Current model (Matern 5/2 kernel) | 2.273 | 1.795 | 2.236 |
+| RBF kernel, which assumes a smoother drag | 2.386 | 1.913 | 2.349 |
+| Straight-line fit, then Matern on what is left | 2.243 | 1.957 | 2.220 |
+| Straight-line fit, then RBF on what is left | 2.267 | 2.034 | 2.248 |
+| Drag and lift learned together, Matern | 2.458 | 1.869 | 2.412 |
+| Drag and lift learned together, RBF | 2.469 | 2.037 | 2.435 |
+| Average of the first four | 2.249 | 1.884 | 2.220 |
+| **Bag of ten, Matern (the pick)** | 2.225 | 1.866 | **2.197** |
+| Bag of ten, RBF | 2.338 | 1.895 | 2.303 |
+| Design numbers and shape fingerprint, one shared length for the fingerprint | 2.261 | 1.795 | 2.224 |
+| Design numbers and shape fingerprint, one length per number | 2.337 | 1.874 | 2.300 |
+
+*Mean drag error in counts, lower is better. No test car is used in this table.*
+
+The pick is a bag: ten copies of the current model, each fitted on a random 80% of
+the cars, with their predictions averaged. It was scored once on the 50 test cars and
+came out 0.08 counts worse than the current model, after 27 seconds of training.
+Redrawing the 50 cars at random puts that gap between -0.04 and +0.21 counts, so the
+two are level and nothing was gained. On the smaller lists, also scored once, the
+pick has 3.33 counts against 3.37 with 133 training cars, and 3.97 against 3.63 with
+67. Neither gap is clear of chance.
+
+All eleven models score between 2.197 and 2.435, so changing the form of the Gaussian
+process moves the error very little. The half count to the best networks may need
+more information about each car, or more simulated cars; we did not test either. The
+search began after the current model's 2.76 was known, but no test score was used in
+it. The list, the rule and the results are in [gp_candidates.md](gp_candidates.md).
 
 ### The other six official lists
 

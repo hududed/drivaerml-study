@@ -108,6 +108,14 @@ $python scripts/judge.py table --out $STUDY_RUNS/results.md
 bash scripts/start_fingerprint.sh
 # After it finishes, write the fingerprints from the saved model:
 $python scripts/fingerprint.py --run-dir $STUDY_RUNS/shape_fingerprint --export-only
+
+# Ten variations of the simple model, about 15 minutes on a laptop, then one
+# test score for the pick on each of three lists
+$python scripts/gp_candidates.py --out results/gp_candidates.json \
+    --fingerprint $STUDY_RUNS/shape_fingerprint/fingerprints.csv
+for list in full medium scarce; do
+    $python scripts/judge.py chosen --split $list
+done
 ```
 
 The picking game, anywhere, with `DATA` as above plus `manifest.json` at its top
@@ -133,6 +141,7 @@ the same start command carries on from there.
 | `scripts/fetch_cars.py` | Downloads the thinned surface files |
 | `scripts/study.py` | Shared code: splits, a car's files, how drag adds up |
 | `scripts/simple_model.py` | Gaussian process and random forest on the 16 design numbers |
+| `scripts/gp_candidates.py` | Variations of the Gaussian process, scored without the test cars |
 | `scripts/nets.py`, `train.py` | Transolver and MeshGraphNet from PhysicsNeMo, and their trainer |
 | `scripts/train_main.sh`, `train_geometry.sh`, `start_training.sh` | Start training runs |
 | `scripts/fingerprint.py`, `start_fingerprint.sh` | The shape-only encoder |

@@ -6,6 +6,7 @@ Written by `scripts/judge.py table` from the files in `scores/`. Drag errors are
 
 | Model | Pressure error | Drag, same points | Drag, published | Local drag error | Pressure mark | Drag mark |
 |---|---|---|---|---|---|---|
+| gaussian-process-chosen | - | - | 2.84 | - | - | - |
 | gaussian-process | - | 5.23 | 2.76 | - | - | the bar to beat |
 | meshgraphnet | 13.13% | 12.55 | 13.09 | 170.1 | < 16.0%: pass | below 2.76: FAIL |
 | random-forest | - | 9.49 | 8.40 | - | - | - |

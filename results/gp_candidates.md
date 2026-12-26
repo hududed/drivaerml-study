@@ -1,6 +1,16 @@
-# Can the simple model do better? The candidates and the rule (25 Dec 2026)
+# Can the simple model do better? (25 Dec 2026)
 
-Read time: about 2 minutes.
+Read time: about 3 minutes.
+
+## The answer
+
+**No. The best of ten variations of the Gaussian process, picked without the test
+cars, has 2.84 counts of drag error on the 50 test cars. The current model has 2.76.
+The headline and Figure 8 stay as they were.**
+
+The rest of this page is in the order it was written: the list and the rule, then
+the scores and the pick, then the one test. Each part was committed before the next
+was run.
 
 **The question.** The Gaussian process on the 16 design numbers has 2.76 counts of
 drag error on the 50 test cars after 16 seconds of training. The most accurate
@@ -78,3 +88,30 @@ fitted in under 5 minutes on one core of a busy laptop, so none is out on cost.
 The expected gain is small: 0.04 counts over the 434 cars, and on the 34 validation
 cars alone the pick is 0.07 counts worse than the current model. The full numbers are
 in [gp_candidates.json](gp_candidates.json).
+
+## The one test
+
+The pick was scored once on each list, with nothing changed. The ranges come from
+redrawing the 50 test cars at random 10,000 times.
+
+| List | Training cars | Current model | The pick | Difference | 95% range | Pick closer on |
+|---|---|---|---|---|---|---|
+| full (the main split) | 400 | **2.76** | 2.84 | +0.08 | -0.04 to +0.21 | 24 of 50 cars |
+| medium | 133 | 3.37 | **3.33** | -0.04 | -0.30 to +0.21 | 28 of 50 cars |
+| scarce | 67 | **3.63** | 3.97 | +0.33 | -0.33 to +1.01 | 22 of 50 cars |
+
+**The pick is not better.** It is slightly worse on the main split and on the 67-car
+list, and slightly better on the 133-car list. All three ranges include zero, so
+none of these gaps is clear of chance. Fitting the pick took 27 seconds on the
+laptop, against 16 for the current model.
+
+Two things to keep in mind:
+
+- The search began after the current model's 2.76 was known. No test score was used
+  to write the list or to pick from it.
+- The shape fingerprint was trained on the shapes, never the drag, of the same 434
+  cars. If that affects candidates 10 and 11 at all, it flatters them, and neither
+  was picked.
+
+The score files are `scores/<list>_test_gaussian-process-chosen.json`, written by
+`scripts/judge.py chosen`.
