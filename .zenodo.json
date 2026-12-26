@@ -1,0 +1,26 @@
+{
+  "title": "Which car should we simulate next? Surface-pressure models and Bayesian car picking on DrivAerML",
+  "upload_type": "software",
+  "description": "A small study on the public DrivAerML set of 484 car aerodynamics simulations: two neural models predict surface pressure and drag from a car's shape, a Gaussian process predicts drag from 16 design numbers, and a replay tests whether Bayesian optimization can choose which car to simulate next. Code is MIT licensed; results, figures and the write-up are CC BY-SA 4.0.",
+  "creators": [
+    {
+      "name": "Wahab, Hud"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "notes": "Two licences: the code is MIT (file LICENSE); results, figures and the write-up are CC BY-SA 4.0 (file LICENSE-results). The DrivAerML data is CC BY-SA 4.0 and is not included.",
+  "keywords": [
+    "computational fluid dynamics",
+    "surrogate models",
+    "Bayesian optimization",
+    "DrivAerML"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2408.11969",
+      "relation": "references",
+      "scheme": "arxiv"
+    }
+  ]
+}

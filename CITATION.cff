@@ -3,7 +3,9 @@ message: "If you use this study, please cite it as below, and cite the DrivAerML
 title: "Which car should we simulate next? Surface-pressure models and Bayesian car picking on DrivAerML"
 type: software
 authors:
-  - name: "hududed"
+  - family-names: Wahab
+    given-names: Hud
+repository-code: "https://github.com/hududed/drivaerml-study"
 date-released: "2026-12-25"
 keywords:
   - computational fluid dynamics

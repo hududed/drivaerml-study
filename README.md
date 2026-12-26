@@ -123,7 +123,14 @@ the same start command carries on from there.
 | `scripts/figures.py`, `render.py` | Draw every figure |
 | `scripts/drag_check.py`, `drag_full_mesh.py`, `gpu_step.py` | Day-one checks |
 
-## Data, licence and credit
+## Licences
+
+- **Code** (everything outside `results/`, except `PASS_MARKS.md`):
+  [MIT](LICENSE).
+- **Results, figures and the write-up** (`results/`, and `PASS_MARKS.md`):
+  [CC BY-SA 4.0](LICENSE-results).
+
+## Data and credit
 
 No simulation data and no trained weights are kept in this repository.
 
@@ -137,14 +144,14 @@ No simulation data and no trained weights are kept in this repository.
 
 The car pictures (`results/figures/surface_pressure.png` and
 `shape_comparison.png`) are drawn from the thinned data, with new colours and
-viewpoints, and are shared under CC BY-SA 4.0.
+viewpoints.
 
 ## How to cite
 
 GitHub reads [CITATION.cff](CITATION.cff) and shows a "Cite this repository"
 button. In text:
 
-> hududed (2026). *Which car should we simulate next? Surface-pressure models and
+> Wahab, H. (2026). *Which car should we simulate next? Surface-pressure models and
 > Bayesian car picking on DrivAerML.*
 
 Please cite the DrivAerML paper as well.
