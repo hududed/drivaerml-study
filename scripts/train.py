@@ -62,6 +62,8 @@ def main():
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--val-every", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=0,
+                        help="starting weights, order of the cars and points drawn; 0 is the first run")
     parser.add_argument("--max-hours", type=float, default=36.0,
                         help="give up early if the whole run is projected to take longer")
     parser.add_argument("--smoke-cars", type=int, default=0,
@@ -78,16 +80,18 @@ def main():
     config.update({k: getattr(args, k) for k in config
                    if getattr(args, k, None) is not None})
     identity = {"name": args.model, "split": args.split, "config": config,
-                "epochs": args.epochs, "lr": args.lr, "smoke": bool(args.smoke_cars)}
+                "epochs": args.epochs, "lr": args.lr, "smoke": bool(args.smoke_cars),
+                "seed": args.seed}
 
-    torch.manual_seed(0)
+    torch.manual_seed(args.seed)
+    shift = args.seed * 10**9  # keeps every seed's car orders and points apart
     device = torch.device("cuda")
     args.run_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_path = args.run_dir / "checkpoint.pt"
     state = None
     if checkpoint_path.exists():
         state = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
-        changed = [k for k, v in identity.items() if state[k] != v]
+        changed = [k for k, v in identity.items() if state.get(k, 0) != v]
         if changed:
             raise SystemExit(f"this run folder holds a run with different {', '.join(changed)}")
 
@@ -135,10 +139,10 @@ def main():
     while step < total and not stop["asked"]:
         epoch, within = divmod(step, per_pass)
         if epoch != order_epoch:
-            generator = torch.Generator().manual_seed(1000 + epoch)
+            generator = torch.Generator().manual_seed(shift + 1000 + epoch)
             order, order_epoch = torch.randperm(per_pass, generator=generator), epoch
         car = train_cars[int(order[within])]
-        generator = torch.Generator().manual_seed(10**7 + step)
+        generator = torch.Generator().manual_seed(shift + 10**7 + step)
         chosen = torch.randint(len(car["position"]), (config["points"],), generator=generator)
         position, normal, metres, wanted = nets.sample(car, chosen, stats, device)
 

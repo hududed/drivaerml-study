@@ -157,8 +157,11 @@ def score_net(run_dir, on):
     name, split, config = state["name"], state["split"], state["config"]
     if on == "test" and (state["epoch"] < state["epochs"] or state["smoke"]):
         sys.exit("refused: only a finished, full run gets a test score")
-    refuse_second_look(split, on, name)
     model = nets.build(name, config).to(device)
+    seed = state.get("seed", 0)
+    if seed:  # a repeat training has its own one test score, beside the first run's
+        name = f"{name}-seed{seed}"
+    refuse_second_look(split, on, name)
     model.load_state_dict(state["model"])
 
     cars = []
@@ -182,7 +185,7 @@ def score_net(run_dir, on):
     local = np.array([c["local_drag_error"] for c in cars])
     save(split, on, name, {
         "model": name, "split": split, "on": on, "number_of_cars": len(cars),
-        "epochs": state["epoch"], "config": config,
+        "epochs": state["epoch"], "seed": seed, "config": config,
         "pressure_rel_l2_percent": round(100 * float(np.mean([c["pressure_rel_l2"] for c in cars])), 3),
         "friction_rel_l2_percent": round(100 * float(np.mean([c["friction_rel_l2"] for c in cars])), 3),
         **drag_summary(cars),
@@ -197,6 +200,8 @@ def table(out, scores_dir):
     found = {}
     for path in sorted(scores_dir.glob("*.json")):
         result = json.loads(path.read_text())
+        if result.get("seed"):
+            continue  # repeat trainings are tabulated by repeats.py
         found[(result["split"], result["on"], result["model"])] = result
 
     lines = ["# Scores", "", "Written by `scripts/judge.py table` from the files in `scores/`. "

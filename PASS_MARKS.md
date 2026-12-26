@@ -108,3 +108,26 @@ Gaussian process on the 16 design numbers is scored; no neural model is trained.
 | rear_separation | 339 | 97 | 5 | 2.689 | 3.189 |
 
 Misses are reported the same way as passes.
+
+## Repeat trainings on the main split (26 Dec 2026, before any of them ran)
+
+Each neural model was trained once, so its scores mix skill with luck. Both are
+trained four more times on the main split.
+
+- **What changes:** the seed only (1, 2, 3 and 4; the first run is seed 0). It sets
+  the starting weights, the order of the cars and the surface points drawn at each
+  step. Cars, settings, passes and code stay the same.
+- **Test:** each finished run is scored once on the 34 validation cars and once on
+  the 50 test cars. Every run is reported. No run is dropped, repeated or stopped
+  because of its error.
+- **What is reported:** for each model, the mean and the standard deviation
+  (dividing by 4) over the five runs, of the pressure error and of both drag errors,
+  and how many of the five runs pass each mark.
+- **The marks do not change.** The first run's pass or fail stays the recorded
+  result, whatever the repeats show.
+- **One extra number:** the drag error of the average of the five runs' predictions,
+  because leaderboard entries average several networks. Drag adds up linearly from
+  the fields, so this is worked out from the saved scores without another look at
+  the test cars. No mark is set for it.
+- **If training stops early:** the seeds are trained in order, both models for each
+  seed. The report then uses the runs that finished and says how many there are.
