@@ -81,3 +81,30 @@ said no mark was set for this split.
 
 Results are reported whatever they are, and no setting is changed after seeing
 any score.
+
+## The other six official lists (25 Dec 2026, before any scoring on them)
+
+Added before the simple model was scored on the `medium`, `scarce`,
+`super_scarce`, `high_drag`, `low_drag` and `rear_separation` lists. Only the
+Gaussian process on the 16 design numbers is scored; no neural model is trained.
+
+- **Model:** the Gaussian process of `scripts/simple_model.py`, with no setting
+  changed, fitted on each list's own `_train` cars' published drag.
+- **Test:** each list's `_test` cars, scored once.
+- **Error:** mean absolute difference from the published drag, in drag counts.
+- **Mark:** pass when the error is no more than 0.5 counts above the median
+  entry on the same list in the public leaderboard release
+  [fluidsbench-dec2026-v2](https://fluidsbench.org/releases/fluidsbench-dec2026-v2/).
+  The medians were worked out from each entry's published drag for each test car,
+  over every entry on that list.
+
+| List | Training cars | Test cars | Entries | Leaderboard median | Mark: at most |
+|---|---|---|---|---|---|
+| medium | 133 | 50 | 7 | 3.257 | 3.757 |
+| scarce | 67 | 50 | 8 | 3.990 | 4.490 |
+| super_scarce | 11 | 50 | 9 | 15.010 | 15.510 |
+| high_drag | 339 | 97 | 5 | 5.171 | 5.671 |
+| low_drag | 339 | 97 | 5 | 2.460 | 2.960 |
+| rear_separation | 339 | 97 | 5 | 2.689 | 3.189 |
+
+Misses are reported the same way as passes.
