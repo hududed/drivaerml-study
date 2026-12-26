@@ -218,3 +218,23 @@ The entries' errors are in `results/leaderboard_other_datasets.json`.
   on 1.4.2. Its code gives the same medians for the design numbers on both versions (16),
   and 31 instead of 35 for the fingerprint on 1.8.0, because the kernel fit stops at
   slightly different points. The recorded result of the first game stays 35.
+
+## A correction for WindsorML (26 Dec 2026, after its first scores, before the second)
+
+The section above promised every design number each dataset publishes. For WindsorML
+that was not done. Its paper names seven design parameters, but the dataset's summary
+table (`geo_parameters_all.csv`) leaves one out: `ratio_length_front_rear`, a
+ratio of front to rear lengths. It is only in each simulation's own small file. The gap
+was found after the first scores, while checking why the error was so large.
+
+- **The first scores stay on record** as `results/scores/windsorml_*`: the Gaussian
+  process missed its mark on all eight lists and passed the picking mark.
+- **What is run again:** all five simple models on the eight WindsorML lists and the
+  picking game on its pool, with the missing column added. Nothing else changes: same
+  models, settings, lists, starts and marks. Score files are named
+  `windsorml-complete_*`.
+- **This is a second look** at WindsorML's test cars. It is reported as one, beside the
+  first scores, whichever is better.
+- **The other datasets are complete.** Every AhmedML simulation's own file was compared
+  with its summary table: the same eight columns and the same values. DrivAerML's table
+  has all 16 numbers its paper names.

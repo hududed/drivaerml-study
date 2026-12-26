@@ -5,7 +5,7 @@
     judge.py net --run-dir runs/NAME --on val|test
     judge.py baseline --split medium
     judge.py chosen --split full|medium|scarce
-    judge.py tables --data drivaerml|ahmedml|windsorml --on val|test
+    judge.py tables --data drivaerml|ahmedml|windsorml|windsorml-complete --on val|test
     judge.py table --out results.md
 
 --on val may be run any number of times and is what tuning looks at. --on test
@@ -293,7 +293,8 @@ def main():
     chosen.add_argument("--fingerprint", type=Path,
                         help="fingerprints.csv, only for a pick that reads the fingerprint")
     tables = commands.add_parser("tables")
-    tables.add_argument("--data", choices=["drivaerml", "ahmedml", "windsorml"], required=True)
+    tables.add_argument("--data", required=True,
+                        choices=["drivaerml", "ahmedml", "windsorml", "windsorml-complete"])
     tables.add_argument("--on", choices=["val", "test"], required=True)
     net = commands.add_parser("net")
     net.add_argument("--run-dir", type=Path, required=True)

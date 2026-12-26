@@ -6,6 +6,10 @@ setting a model needs is chosen on its own training cars by cross-validation.
 
 The datasets are DrivAerML and two others by the same authors: AhmedML (a plain
 car-like block) and WindsorML (a simplified car). fetch_tables.py downloads them.
+
+WindsorML's summary table leaves out one of its seven design parameters,
+ratio_length_front_rear. "windsorml" is that table as published; "windsorml-complete" adds the
+missing column from each simulation's own file.
 """
 
 import csv
@@ -22,20 +26,21 @@ import simple_model
 import study
 
 DRAG_FILE = {"drivaerml": "force_mom_constref_all.csv", "ahmedml": "force_mom_all.csv",
-             "windsorml": "force_mom_all.csv"}
+             "windsorml": "force_mom_all.csv", "windsorml-complete": "force_mom_all.csv"}
+DESIGN_FILE = {"windsorml-complete": "geo_parameters_complete.csv"}
 SHARED = ["full", "medium", "scarce", "super_scarce", "geometry", "high_drag", "low_drag"]
 LISTS = {"drivaerml": SHARED + ["rear_separation"], "ahmedml": SHARED + ["image_wake"],
-         "windsorml": SHARED + ["image_wake"]}
+         "windsorml": SHARED + ["image_wake"], "windsorml-complete": SHARED + ["image_wake"]}
 NEIGHBOURS = [1, 2, 3, 5, 7, 10, 15]
 
 
 def folder(data):
-    return study.DATA if data == "drivaerml" else study.DATA / data
+    return study.DATA if data == "drivaerml" else study.DATA / data.split("-")[0]
 
 
 def read_tables(data):
     """{run: design numbers} and {run: drag coefficient} for every simulation."""
-    with open(folder(data) / "geo_parameters_all.csv") as handle:
+    with open(folder(data) / DESIGN_FILE.get(data, "geo_parameters_all.csv")) as handle:
         rows = csv.reader(handle, skipinitialspace=True)
         next(rows)
         design = {int(row[0]): [float(v) for v in row[1:]] for row in rows}

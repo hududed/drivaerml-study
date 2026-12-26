@@ -37,7 +37,7 @@ import simple_models
 FIRST_START, STARTS = 20, 200
 INITIAL, ROUND, CAP, WINNERS = 10, 5, 60, 5
 # The share of the pool the first game's mark allowed: 30 of 400 cars.
-MARKS = {"drivaerml": 30, "ahmedml": 30, "windsorml": 20}
+MARKS = {"drivaerml": 30, "ahmedml": 30, "windsorml": 20, "windsorml-complete": 20}
 
 
 def lowest(predicted, size):
@@ -83,6 +83,8 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--fingerprint", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--data", nargs="+", choices=MARKS,
+                        default=["drivaerml", "ahmedml", "windsorml"])
     parser.add_argument("--jobs", type=int, default=8)
     args = parser.parse_args()
 
@@ -90,7 +92,7 @@ def main():
     output = {"game": {"first_start": FIRST_START, "starts": STARTS, "seed_base": 20261224,
                        "first_round_random_cars": INITIAL, "round_size": ROUND, "max_cars": CAP,
                        "winners": WINNERS, "marks": MARKS}, "datasets": {}}
-    for data in simple_models.LISTS:
+    for data in args.data:
         pool = simple_models.cars(data, "full", "train")
         drag = 1000 * pool["cd"]
         winners = {int(i) for i in np.argsort(drag)[:WINNERS]}
