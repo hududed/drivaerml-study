@@ -6,7 +6,7 @@ Read time for the plain part: about 16 minutes. The full detail follows it.
 
 **Two neural models predict surface air pressure on a car well enough to pass their marks. Neither of our two neural models predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; the yardstick, blind picking with no model (random names drawn from a hat), averages about 67.**
 
-Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards. On six further official lists, the Gaussian process passes its mark on three and misses on three. Its strength is cost: it trains in 16 seconds on a laptop, against hundreds of graphics-card hours for the best network, and with only 67 training cars it placed 2nd of 9 (6th of 8 with 133, and it failed badly with 11).
+Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards. On six further official lists, the Gaussian process passes its mark on three and misses on three. Its strength is cost. Of the twelve models we could place by training time, the Gaussian process is the cheapest to train (16 seconds on a laptop, against hundreds of graphics-card hours for the most accurate network) and the most accurate of those trained in under one hour, though the only other one of those is just 0.04 counts behind. With only 67 training cars it placed 2nd of 9 (6th of 8 with 133, and it failed badly with 11).
 
 On unusual shapes held out of training, both neural models got worse and the Gaussian process stayed at about 3 drag counts.
 
@@ -162,8 +162,18 @@ The smaller official training sets (11, 67 and 133 cars) are not random: they we
 ![Drag error against training time](figures/training_cost.png)
 
 *Figure 8. Mean drag error on the 50 shared test cars against training time, on a
-log scale. The numbers for each point are in [training_cost.csv](training_cost.csv),
-with their sources.*
+log scale. The orange line is the best for its cost (the Pareto front): no model
+that trains as fast or faster is more accurate. The Gaussian process is the
+cheapest model on that line and the most accurate one trained in under one hour.
+The numbers for each point are in [training_cost.csv](training_cost.csv), with
+their sources.*
+
+Four of the twelve models are on the best-for-its-cost line: the simple model
+(2.76 counts, 16 seconds), Stochos Point Transformer (2.75, 7 hours), PhysicsX
+(2.29, 323 hours) and the five large Transolver networks (2.19, 359 hours). The
+step from the first to the second buys 0.01 counts. Only two models train in
+under one hour, the simple model and Stochos DIM-GP (2.80), and 0.04 counts is
+too small a gap to call one of them better.
 
 The simple model sits about half a count behind the best entry (2.76 against
 2.19) and trains in 16 seconds on a laptop, against hundreds of graphics-card

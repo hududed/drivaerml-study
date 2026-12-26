@@ -251,6 +251,15 @@ def training_cost(results, out):
                (0, 9), (0, 9), (0, 9), (0, 9), (0, 9), (-13, 3)]
     fig = plt.figure(figsize=(WIDTH, 4.4))
     ax = fig.add_axes([0.085, 0.42, 0.89, 0.555])
+    # The best-for-its-cost line: a model is on it if nothing that trains as
+    # fast or faster has a lower error.
+    front = []
+    for point in sorted((float(r["training_hours"]), float(r["drag_error_counts"])) for r in rows):
+        if not front or point[1] < front[-1][1]:
+            front.append(point)
+    ax.step([h for h, _ in front] + [2000], [e for _, e in front] + [front[-1][1]],
+            where="post", color=ORANGE, linewidth=1.3, zorder=2)
+    ax.text(0.03, 1.5, "best for its cost (Pareto front)", color=ORANGE, fontsize=7.5)
     for number, (row, offset) in enumerate(zip(rows, offsets), 1):
         x, y = float(row["training_hours"]), float(row["drag_error_counts"])
         own = row["group"] == "study"
@@ -275,7 +284,7 @@ def training_cost(results, out):
     ax.set_axisbelow(True)
     ax.set_xlabel("Training time in device hours (log scale)")
     ax.set_ylabel("Drag error (counts, lower is better)")
-    fig.text(0.02, 0.018, "Blue: this study. Grey: public leaderboard. "
+    fig.text(0.02, 0.018, "Blue: this study. Grey: public leaderboard. Orange: best for its cost. "
              "Hours on different hardware show scale only.", fontsize=7, color=MUTED)
     save(fig, out, "training_cost.png")
 
