@@ -1,12 +1,12 @@
 # Which car should we simulate next? (25 Dec 2026)
 
-Read time for the plain part: about 14 minutes. The full detail follows it.
+Read time for the plain part: about 16 minutes. The full detail follows it.
 
 ## The answer in plain words
 
 **Two neural models predict surface air pressure on a car well enough to pass their marks. Neither of our two neural models predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; the yardstick, blind picking with no model (random names drawn from a hat), averages about 67.**
 
-Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards. On six further official lists, the Gaussian process passes its mark on three and misses on three.
+Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards. On six further official lists, the Gaussian process passes its mark on three and misses on three. Its strength is cost: it trains in 16 seconds on a laptop, against hundreds of graphics-card hours for the best network, and with only 67 training cars it placed 2nd of 9 (6th of 8 with 133, and it failed badly with 11).
 
 On unusual shapes held out of training, both neural models got worse and the Gaussian process stayed at about 3 drag counts.
 
@@ -78,12 +78,12 @@ The game replays the 400 training cars with published drag hidden; the five lowe
 
 ### What was tuned, and what was fixed in advance
 
-Sizes, learning rates and passes were fixed in advance; nothing changed after a score. The 34 validation cars were used for one choice only: Gaussian process (1.79 counts) against 5.69 for the other simple-model candidate. Day 1 timed other sizes for speed, not accuracy.
+Sizes, learning rates and passes were fixed in advance; nothing changed after a score. The 34 validation cars were used for one choice only: Gaussian process (1.79 counts) against 5.69 for the other simple-model candidate. Early timing runs tried other sizes, for speed, not accuracy.
 
 | Model | Settings | How it was chosen |
 |---|---|---|
-| Transolver | 8 layers x 256; 16,384 surface points per step; 100 passes; peak learning rate 0.001; AdamW weight decay 0.05; 5% warmup then cosine to 1%; gradient clip 1.0; 16-bit (bfloat16) | Fixed in advance (plan's starting settings) |
-| MeshGraphNet | 10 layers x 128; 8,192 points per step, each linked to its 16 nearest (edge scale 0.1 m); 100 passes; same learning rate and optimizer as Transolver | Fixed in advance (day 1 timed 8 neighbours for speed only) |
+| Transolver | 8 layers x 256; 16,384 surface points per step; 100 passes; peak learning rate 0.001; AdamW weight decay 0.05; 5% warmup then cosine to 1%; gradient clip 1.0; 16-bit (bfloat16) | Fixed in advance (starting settings) |
+| MeshGraphNet | 10 layers x 128; 8,192 points per step, each linked to its 16 nearest (edge scale 0.1 m); 100 passes; same learning rate and optimizer as Transolver | Fixed in advance (8 neighbours were timed early on, for speed only) |
 | Gaussian process | 16 standardized design numbers; constant x Matern 5/2 (one length scale per input) + white noise; target normalized; 4 kernel restarts; seed 0 | Model class chosen on 34 validation cars (Gaussian process 1.79 against 5.69 counts for the other candidate); rest fixed in advance |
 | Field models (data) | One surface point in ten, as supplied (~880,000 per car) | Fixed by the dataset, not tuned |
 | Shape fingerprint | 2,048 points -> 64 patches (7 numbers each, 8 nearest linked); 3 graph layers, width 96; 48 numbers -> 16 by PCA (99.38% of variance); 16 of 64 patches hidden; decoder recovers hidden direction and spread | Fixed before the game |
@@ -156,6 +156,39 @@ The smaller official training sets (11, 67 and 133 cars) are not random: they we
 ![Mean drag error of eleven models on the same 50 test cars](figures/related_work_drag_error.png)
 
 *Figure 7. Every full-training-set entry in the leaderboard's December 2026 release, beside this study's three models. Training hours are the entrants' own figures, for the networks that predict the surface, on different graphics cards, so they show scale only.*
+
+### Accuracy beside training cost
+
+![Drag error against training time](figures/training_cost.png)
+
+*Figure 8. Mean drag error on the 50 shared test cars against training time, on a
+log scale. The numbers for each point are in [training_cost.csv](training_cost.csv),
+with their sources.*
+
+The simple model sits about half a count behind the best entry (2.76 against
+2.19) and trains in 16 seconds on a laptop, against hundreds of graphics-card
+hours for each of the five entries with the lowest error. It is not the only
+cheap entry: two leaderboard entries reach a similar error, 2.75 after 7 hours
+and 2.80 after 0.4 hours. The small neural models of this study are both slower
+to train and less accurate than the simple model. We do not divide error by time:
+such a ratio rewards a model for being fast even when it is wrong.
+
+With fewer training cars the picture is mixed. With 67 training cars the simple
+model placed 2nd of 9; with 133 it placed 6th of 8; with 11 it failed badly
+(35.91 counts against a leaderboard median of 15.01).
+
+All nine leaderboard entries on this list publish their training time: the eight
+in the December 2026 release and [NVIDIA CANTO](https://github.com/FluidsBench/fluidsbench-submission/tree/main/submissions/drivaerml/nvidia-canto-drivaerml-full-v1),
+added to the leaderboard's repository and not in that release. For the
+Transolver, GeoTransolver and GLOBE entries the hours count only the networks
+that predict the car's surface, which is where drag comes from; with their air
+volume networks they are 1,084, 1,231 and 1,424 hours. One paper entry is left
+out because it publishes no training time:
+[Jia et al.](https://arxiv.org/abs/2607.17297) (4.97 counts). One more is not
+plotted because it gives a percentage and not counts:
+[Jing et al.](https://arxiv.org/abs/2612.23272) report 1.01% drag error after 17
+graphics-card hours with 399 training cars, where the simple model has 0.94%.
+Studies scored on other test cars are not plotted.
 
 ### The other six official lists
 
@@ -252,7 +285,7 @@ The shape fingerprint is a small graph encoder that turns a car's shape into 48 
 
 ![Cars needed to find one of the five lowest-drag cars](figures/picking_game.png)
 
-*Figure 8. Cars picked before the first winner, one dot per start. Bar: median; box: middle half of starts; open triangles: no winner by 60 cars. Blind picking is simulated over the whole pool; its exact median is 52.*
+*Figure 9. Cars picked before the first winner, one dot per start. Bar: median; box: middle half of starts; open triangles: no winner by 60 cars. Blind picking is simulated over the whole pool; its exact median is 52.*
 
 The numbers behind the chart are in [picking_game.md](picking_game.md) and [picking_game.json](picking_game.json).
 
@@ -282,6 +315,7 @@ The numbers behind the chart are in [picking_game.md](picking_game.md) and [pick
 - Durasov and others (2024), *Enabling Uncertainty Estimation in Iterative Neural Networks*: https://arxiv.org/abs/2403.16732
 - Chlon and others (2026), *Large Geometry Models Are Priors For Fast Physics Pretraining*: https://arxiv.org/abs/2611.02066
 - Medrano-Navarro and others (2026), *Geometry Meets Physics: Data-Efficient Pre-Training for Unstructured Neural PDE Solvers*: https://arxiv.org/abs/2610.03363
+- Jing and others (2026), *Faster or Better? What a Fixed Geometry Input Buys Neural Surrogates*: https://arxiv.org/abs/2612.23272
 - Janczuk and others (2026), *Bayesian optimisation of a roof extension/spoiler on a simplified vehicle, employing wall-resolved large eddy simulation*: https://doi.org/10.1017/jfm.2026.11244
 
 The DrivAerML data is licensed CC BY-SA 4.0.

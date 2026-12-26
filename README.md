@@ -28,7 +28,8 @@ How this compares with other work is in the write-up's section
 
 ![The study in one picture](results/figures/pipeline.png)
 
-The full write-up is [results/WRITEUP.md](results/WRITEUP.md). The marks, written
+The full write-up is [results/WRITEUP.md](results/WRITEUP.md), and as a paper in
+[paper.pdf](paper.pdf). The marks, written
 before training, are in [PASS_MARKS.md](PASS_MARKS.md). This is a small study on
 one dataset: it replays finished simulations and runs no new ones.
 
@@ -43,9 +44,9 @@ and 3.32 h. The picking game and the figures run on a laptop.
 ### Figures only
 
 From the saved scores, no training. The leaderboard comparison chart
-(`related_work_drag_error.png`) is a saved picture. The first command draws the four figures that
+(`related_work_drag_error.png`) is a saved picture. The first command draws the five figures that
 need only this repository; with the dataset tables and three cars in `DATA` it
-draws all seven of the others. Needs matplotlib, numpy, scipy, pillow and torch.
+draws all eight of the others. Needs matplotlib, numpy, scipy, pillow and torch.
 
 ```sh
 python3 scripts/figures.py
@@ -55,6 +56,12 @@ python3 scripts/figures.py --data-dir DATA
 `DATA` holds `manifest.json` (or `splits/manifest.json`),
 `geo_parameters_all.csv`, `force_mom_constref_all.csv`, and the folders
 `run_419`, `run_293` and `run_439` from the thinned copy.
+
+To rebuild `paper.pdf` from the write-up (needs Chrome):
+
+```sh
+uv run --no-project --with markdown python scripts/paper.py
+```
 
 ### The whole study
 
@@ -131,14 +138,16 @@ the same start command carries on from there.
 | `scripts/fingerprint.py`, `start_fingerprint.sh` | The shape-only encoder |
 | `scripts/picking.py` | The car-picking game |
 | `scripts/judge.py` | The only script that reads test cars; scores once and tabulates |
-| `scripts/figures.py`, `render.py` | Draw every figure |
+| `scripts/figures.py`, `render.py` | Draw the figures |
+| `scripts/paper.py` | Makes `paper.pdf` from the write-up |
 | `scripts/drag_check.py`, `drag_full_mesh.py`, `gpu_step.py` | Day-one checks |
 
 ## Licences
 
 - **Code** (everything outside `results/`, except `PASS_MARKS.md`):
   [MIT](LICENSE).
-- **Results, figures and the write-up** (`results/`, and `PASS_MARKS.md`):
+- **Results, figures, the write-up and the paper** (`results/`, `paper.pdf` and
+  `PASS_MARKS.md`):
   [CC BY-SA 4.0](LICENSE-results).
 
 ## Data and credit

@@ -6,8 +6,9 @@
 DATA holds the dataset tables (manifest.json or splits/manifest.json,
 geo_parameters_all.csv, force_mom_constref_all.csv) and, for the two car
 pictures, run_419/, run_293/ and run_439/ as fetch_cars.py writes them.
---cars-dir names another folder for the cars. Without --data-dir only the four
-figures that need the results folder alone are drawn.
+--cars-dir names another folder for the cars. Without --data-dir only the five
+figures that need the results folder alone are drawn. The leaderboard chart
+related_work_drag_error.png is a saved picture.
 
 All figures are 6.5 inches wide (one page of text) at 300 dpi, with one typeface
 and one palette, so they can go into a document at full width without scaling.
@@ -242,6 +243,43 @@ def geometry_split(results, out):
     save(fig, out, "geometry_split.png")
 
 
+def training_cost(results, out):
+    with open(results / "training_cost.csv") as handle:
+        rows = list(csv.DictReader(handle))
+    # Where each number sits beside its point, in points of the page.
+    offsets = [(-16, -11), (-3, -15), (-22, 1), (13, -9), (4, 11), (-10, 8),
+               (0, 9), (0, 9), (0, 9), (0, 9), (0, 9), (-13, 3)]
+    fig = plt.figure(figsize=(WIDTH, 4.4))
+    ax = fig.add_axes([0.085, 0.42, 0.89, 0.555])
+    for number, (row, offset) in enumerate(zip(rows, offsets), 1):
+        x, y = float(row["training_hours"]), float(row["drag_error_counts"])
+        own = row["group"] == "study"
+        ax.scatter(x, y, s=34, color=BLUE if own else GREY, edgecolors="white",
+                   linewidths=0.6, zorder=4 if own else 3)
+        ax.annotate(str(number), (x, y), xytext=offset, textcoords="offset points",
+                    ha="center", va="center", fontsize=7.5,
+                    fontweight="bold" if own else "normal",
+                    arrowprops={"arrowstyle": "-", "color": RULE, "linewidth": 0.7,
+                                "shrinkA": 4, "shrinkB": 3})
+        column, line = divmod(number - 1, 6)
+        hours = f"{x * 3600:.0f} s" if x < 0.02 else (f"{x:.0f} h" if x >= 10 else f"{x:.1f} h")
+        fig.text(0.02 + 0.51 * column, 0.29 - 0.042 * line,
+                 f"{number}. {row['model'].replace(' (this study)', '')}: {y:.2f}, {hours}",
+                 fontsize=7.3, color=BLUE if own else INK,
+                 fontweight="bold" if own else "normal")
+    ax.set_xscale("log")
+    ax.set_xlim(0.0025, 2000)
+    ax.set_xticks([0.01, 0.1, 1, 10, 100, 1000], ["0.01", "0.1", "1", "10", "100", "1,000"])
+    ax.set_ylim(0, 14.5)
+    ax.grid(color=RULE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Training time in device hours (log scale)")
+    ax.set_ylabel("Drag error (counts, lower is better)")
+    fig.text(0.02, 0.018, "Blue: this study. Grey: public leaderboard. "
+             "Hours on different hardware show scale only.", fontsize=7, color=MUTED)
+    save(fig, out, "training_cost.png")
+
+
 class Tables:
     def __init__(self, data):
         path = data / "manifest.json"
@@ -395,6 +433,7 @@ def main():
     picking_game_steps(args.results, args.out)
     picking_game(args.results, args.out)
     geometry_split(args.results, args.out)
+    training_cost(args.results, args.out)
     if args.data_dir:
         tables = Tables(args.data_dir)
         cars = args.cars_dir or args.data_dir

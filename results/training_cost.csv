@@ -1,0 +1,13 @@
+model,group,drag_error_counts,training_hours,source
+"Transolver, 5 large networks",leaderboard,2.19,359.1,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=physicsnemo-transolver-drivaerml-full-v1"
+"ISLA, 9 networks",leaderboard,2.28,716.3,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=physicsnemo-isla-drivaerml-full-v1"
+"PhysicsX, 5 networks",leaderboard,2.29,323.0,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=px-cqt-nf-ensemble-drivaerml-full-v1"
+"GeoTransolver, 10 networks",leaderboard,2.29,831.8,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=physicsnemo-geotransolver-drivaerml-full-v1"
+"ISLA with potential flow",leaderboard,2.31,735.9,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=physicsnemo-isla-potential-flow-hybrid-drivaerml-full-v1"
+"NVIDIA CANTO",leaderboard,2.72,384.3,"https://github.com/FluidsBench/fluidsbench-submission/blob/main/submissions/drivaerml/nvidia-canto-drivaerml-full-v1/submission.json"
+"Stochos Point Transformer",leaderboard,2.75,7.34,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=stochos-graph-drivaerml-full-v1"
+"Stochos DIM-GP",leaderboard,2.80,0.406,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=stochos-dimgp-drivaerml-full-v1"
+"GLOBE, 3 networks",leaderboard,4.41,713.4,"https://fluidsbench.org/releases/fluidsbench-dec2026-v2/?view=result&dataset=drivaerml&split=full&result=physicsnemo-globe-drivaerml-full-v1"
+"Gaussian process (this study)",study,2.76,0.0045,"scripts/simple_model.py, 16 s on an Apple M2 Pro laptop"
+"Transolver, 1 small network (this study)",study,5.05,1.73,"results/main/"
+"MeshGraphNet, 1 small network (this study)",study,13.09,4.33,"results/main/"
