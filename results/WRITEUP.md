@@ -32,7 +32,7 @@ Pressure pushes straight against each bit of surface: high at the front where ai
 
 ![Surface pressure on one real DrivAerML car](figures/surface_pressure.png)
 
-*Figure 2. Surface pressure coefficient on training car run_419. Colours are clipped to -1.2 and +1.0; the full range on this car is -2.96 to +1.21. The thinned data has points but no mesh, so the picture draws each point as a small disc on the surface.*
+*Figure 2. Surface pressure coefficient on training car run_419. Colours are clipped to -1.2 and +1.0; the full range on this car is -2.96 to +1.21. The thinned data has points but no mesh, so the picture draws each point as a small disc on the surface. Adapted from DrivAerML ([Ashton et al., 2024](https://arxiv.org/abs/2408.11969)), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
 ### The 16 design numbers
 
@@ -59,7 +59,7 @@ All DrivAerML cars morph one baseline notchback using 16 numbers. Values are cha
 
 ![Three training cars that differ a lot](figures/shape_comparison.png)
 
-*Figure 3. Three training cars at the same scale: lowest drag (run_419), middle (run_293) and highest drag (run_439), with their main changes from the baseline.*
+*Figure 3. Three training cars at the same scale: lowest drag (run_419), middle (run_293) and highest drag (run_439), with their main changes from the baseline. Adapted from DrivAerML ([Ashton et al., 2024](https://arxiv.org/abs/2408.11969)), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
 ### The four models in two or three sentences each
 
@@ -129,7 +129,7 @@ The smaller official training sets (11, 67 and 133 cars) are not random: they we
 
 ![Two traps in the official split](figures/split_traps.png)
 
-*Figure 6. A: published drag of the cars in each official training set; the smaller sets were chosen to cover both extremes. B: overlap between the out-of-range test cars and the main training set.*
+*Figure 6. A: published drag of the cars in each official training set; the smaller sets were chosen to cover both extremes. B: overlap between the out-of-range test cars and the main training set. From DrivAerML ([Ashton et al., 2024](https://arxiv.org/abs/2408.11969)), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
 ## What others have done, and what is different here
 
@@ -373,4 +373,6 @@ The numbers behind the chart are in [picking_game.md](picking_game.md) and [pick
 - Jing and others (2026), *Faster or Better? What a Fixed Geometry Input Buys Neural Surrogates*: https://arxiv.org/abs/2612.23272
 - Janczuk and others (2026), *Bayesian optimisation of a roof extension/spoiler on a simplified vehicle, employing wall-resolved large eddy simulation*: https://doi.org/10.1017/jfm.2026.11244
 
-The DrivAerML data is licensed CC BY-SA 4.0.
+### Licences
+
+The text, results and charts of this study are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and its code MIT. Figures 2, 3 and 6 are made from the DrivAerML data (Ashton et al., 2024) and keep the data's licence, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). DrivAerML's own values quoted here keep it too.

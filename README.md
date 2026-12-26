@@ -153,11 +153,23 @@ the same start command carries on from there.
 
 ## Licences
 
-- **Code** (everything outside `results/`, except `PASS_MARKS.md`):
-  [MIT](LICENSE).
-- **Results, figures, the write-up and the paper** (`results/`, `paper.pdf` and
-  `PASS_MARKS.md`):
-  [CC BY-SA 4.0](LICENSE-results).
+- **Code** (everything outside `results/`, except `PASS_MARKS.md` and
+  `paper.pdf`): [MIT](LICENSE).
+- **The write-up, the paper, the results and the charts** (`results/`, `paper.pdf`
+  and `PASS_MARKS.md`): [CC BY 4.0](LICENSE-results), except the three pictures
+  below.
+- **Three pictures made from the DrivAerML data** (Ashton et al., 2024):
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the licence of
+  the data, also where they appear in `paper.pdf`.
+
+| Picture | In the write-up | What it takes from DrivAerML |
+|---|---|---|
+| `results/figures/surface_pressure.png` | Figure 2 | The surface and pressure of one car, with new colours and viewpoint |
+| `results/figures/shape_comparison.png` | Figure 3 | The surfaces of three cars, with new colours and viewpoint |
+| `results/figures/split_traps.png` | Figure 6 | The published drag of the training cars and the official lists |
+
+DrivAerML's own values quoted in the result files, such as each car's published
+drag, also stay CC BY-SA 4.0.
 
 ## Data and credit
 
@@ -171,9 +183,7 @@ No simulation data and no trained weights are kept in this repository.
   https://huggingface.co/datasets/mistralai/DrivAerML_subsampled_10x
 - **NVIDIA PhysicsNeMo** for the models: https://github.com/NVIDIA/physicsnemo
 
-The car pictures (`results/figures/surface_pressure.png` and
-`shape_comparison.png`) are drawn from the thinned data, with new colours and
-viewpoints.
+The two car pictures (Figures 2 and 3) are drawn from the thinned copy.
 
 ## How to cite
 

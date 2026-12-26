@@ -2,9 +2,17 @@ cff-version: 1.2.0
 message: "If you use this study, please cite it as below, and cite the DrivAerML dataset."
 title: "Which car should we simulate next? Surface-pressure models and Bayesian car picking on DrivAerML"
 type: software
+abstract: >-
+  A small study on the public DrivAerML set of 484 car aerodynamics simulations.
+  Licences: the code is MIT. The write-up, results and charts are CC BY 4.0.
+  Three pictures made from the DrivAerML data (Ashton et al., 2024) are
+  CC BY-SA 4.0; the README lists them.
 authors:
   - family-names: Wahab
     given-names: Hud
+# The licence of the code. The other files are covered by LICENSE-results.
+license: MIT
+version: "1.0"
 repository-code: "https://github.com/hududed/drivaerml-study"
 date-released: "2026-12-25"
 keywords:

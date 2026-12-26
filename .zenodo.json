@@ -1,7 +1,7 @@
 {
   "title": "Which car should we simulate next? Surface-pressure models and Bayesian car picking on DrivAerML",
   "upload_type": "software",
-  "description": "A small study on the public DrivAerML set of 484 car aerodynamics simulations: two neural models predict surface pressure and drag from a car's shape, a Gaussian process predicts drag from 16 design numbers, and a replay tests whether Bayesian optimization can choose which car to simulate next. Code is MIT licensed; results, figures and the write-up are CC BY-SA 4.0.",
+  "description": "A small study on the public DrivAerML set of 484 car aerodynamics simulations: two neural models predict surface pressure and drag from a car's shape, a Gaussian process predicts drag from 16 design numbers, and a replay tests whether Bayesian optimization can choose which car to simulate next. The code is MIT licensed. The write-up, results and charts are CC BY 4.0. Three pictures made from the DrivAerML data (Ashton et al., 2024) are CC BY-SA 4.0.",
   "creators": [
     {
       "name": "Wahab, Hud"
@@ -9,7 +9,7 @@
   ],
   "access_right": "open",
   "license": "MIT",
-  "notes": "Two licences: the code is MIT (file LICENSE); results, figures and the write-up are CC BY-SA 4.0 (file LICENSE-results). The DrivAerML data is CC BY-SA 4.0 and is not included.",
+  "notes": "Licences: the code is MIT (file LICENSE). The write-up, the paper, the results and the charts are CC BY 4.0 (file LICENSE-results). Three pictures made from the DrivAerML data (Ashton et al., 2024) are CC BY-SA 4.0: surface_pressure.png, shape_comparison.png and split_traps.png in results/figures, which are Figures 2, 3 and 6 of the paper. The DrivAerML data itself is CC BY-SA 4.0 and is not included.",
   "keywords": [
     "computational fluid dynamics",
     "surrogate models",
