@@ -50,3 +50,31 @@ model is fitted on). The list runs from the simplest to the most involved.
 
 The code is [gp_candidates.py](../scripts/gp_candidates.py). It cannot read a test
 car: only `scripts/judge.py` can.
+
+## The scores and the pick (committed before the test)
+
+Errors are in drag counts, lower is better. "Against the current model" is the mean
+difference over the same 434 cars, with its standard error (the size of difference
+that chance alone often gives).
+
+| # | Candidate | Cross-validation, 400 cars | Validation, 34 cars | **Score, all 434** | Against the current model |
+|---|---|---|---|---|---|
+| 1 | `matern` (current model) | 2.273 | 1.795 | **2.236** | - |
+| 2 | `rbf` | 2.386 | 1.913 | **2.349** | +0.113 ± 0.030 |
+| 3 | `matern-linear` | 2.243 | 1.957 | **2.220** | -0.015 ± 0.041 |
+| 4 | `rbf-linear` | 2.267 | 2.034 | **2.248** | +0.013 ± 0.041 |
+| 5 | `matern-lift` | 2.458 | 1.869 | **2.412** | +0.176 ± 0.060 |
+| 6 | `rbf-lift` | 2.469 | 2.037 | **2.435** | +0.200 ± 0.059 |
+| 7 | `average-4` | 2.249 | 1.884 | **2.220** | -0.015 ± 0.019 |
+| 8 | `matern-bag` (**the pick**) | 2.225 | 1.866 | **2.197** | -0.039 ± 0.021 |
+| 9 | `rbf-bag` | 2.338 | 1.895 | **2.303** | +0.068 ± 0.034 |
+| 10 | `matern-shape-shared` | 2.261 | 1.795 | **2.224** | -0.011 ± 0.009 |
+| 11 | `matern-shape` | 2.337 | 1.874 | **2.300** | +0.065 ± 0.029 |
+
+**The pick is number 8, the bag of ten Matern 5/2 Gaussian processes.** It has the
+lowest score, and no earlier candidate is within 0.02 counts of it. Every candidate
+fitted in under 5 minutes on one core of a busy laptop, so none is out on cost.
+
+The expected gain is small: 0.04 counts over the 434 cars, and on the 34 validation
+cars alone the pick is 0.07 counts worse than the current model. The full numbers are
+in [gp_candidates.json](gp_candidates.json).

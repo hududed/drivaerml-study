@@ -1,0 +1,106 @@
+{
+  "folds": 10,
+  "tie_counts": 0.02,
+  "chosen": "matern-bag",
+  "candidates": {
+    "matern": {
+      "title": "Current model: Matern 5/2, one length per design number",
+      "cross_validation_400": 2.273,
+      "validation_34": 1.795,
+      "held_out_434": 2.236,
+      "fit_seconds_one_core": 53.6,
+      "against_current": 0.0,
+      "against_current_standard_error": 0.0
+    },
+    "rbf": {
+      "title": "RBF, one length per design number",
+      "cross_validation_400": 2.386,
+      "validation_34": 1.913,
+      "held_out_434": 2.349,
+      "fit_seconds_one_core": 43.9,
+      "against_current": 0.113,
+      "against_current_standard_error": 0.03
+    },
+    "matern-linear": {
+      "title": "Linear mean, then Matern 5/2 on the rest",
+      "cross_validation_400": 2.243,
+      "validation_34": 1.957,
+      "held_out_434": 2.22,
+      "fit_seconds_one_core": 157.3,
+      "against_current": -0.015,
+      "against_current_standard_error": 0.041
+    },
+    "rbf-linear": {
+      "title": "Linear mean, then RBF on the rest",
+      "cross_validation_400": 2.267,
+      "validation_34": 2.034,
+      "held_out_434": 2.248,
+      "fit_seconds_one_core": 109.6,
+      "against_current": 0.013,
+      "against_current_standard_error": 0.041
+    },
+    "matern-lift": {
+      "title": "Drag and lift together, Matern 5/2",
+      "cross_validation_400": 2.458,
+      "validation_34": 1.869,
+      "held_out_434": 2.412,
+      "fit_seconds_one_core": 37.2,
+      "against_current": 0.176,
+      "against_current_standard_error": 0.06
+    },
+    "rbf-lift": {
+      "title": "Drag and lift together, RBF",
+      "cross_validation_400": 2.469,
+      "validation_34": 2.037,
+      "held_out_434": 2.435,
+      "fit_seconds_one_core": 45.6,
+      "against_current": 0.2,
+      "against_current_standard_error": 0.059
+    },
+    "average-4": {
+      "title": "Average of the first four",
+      "cross_validation_400": 2.249,
+      "validation_34": 1.884,
+      "held_out_434": 2.22,
+      "fit_seconds_one_core": 261.0,
+      "against_current": -0.015,
+      "against_current_standard_error": 0.019
+    },
+    "matern-bag": {
+      "title": "Bag of 10, Matern 5/2",
+      "cross_validation_400": 2.225,
+      "validation_34": 1.866,
+      "held_out_434": 2.197,
+      "fit_seconds_one_core": 72.3,
+      "against_current": -0.039,
+      "against_current_standard_error": 0.021
+    },
+    "rbf-bag": {
+      "title": "Bag of 10, RBF",
+      "cross_validation_400": 2.338,
+      "validation_34": 1.895,
+      "held_out_434": 2.303,
+      "fit_seconds_one_core": 44.3,
+      "against_current": 0.068,
+      "against_current_standard_error": 0.034
+    },
+    "matern-shape-shared": {
+      "title": "Design numbers + fingerprint, one length for the fingerprint",
+      "cross_validation_400": 2.261,
+      "validation_34": 1.795,
+      "held_out_434": 2.224,
+      "fit_seconds_one_core": 18.2,
+      "against_current": -0.011,
+      "against_current_standard_error": 0.009
+    },
+    "matern-shape": {
+      "title": "Design numbers + fingerprint, one length for each of the 64 numbers",
+      "cross_validation_400": 2.337,
+      "validation_34": 1.874,
+      "held_out_434": 2.3,
+      "fit_seconds_one_core": 30.3,
+      "against_current": 0.065,
+      "against_current_standard_error": 0.029
+    }
+  }
+}

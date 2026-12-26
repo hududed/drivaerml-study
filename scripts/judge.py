@@ -4,6 +4,7 @@
     judge.py simple --split full --on val|test
     judge.py net --run-dir runs/NAME --on val|test
     judge.py baseline --split medium
+    judge.py chosen --split full|medium|scarce
     judge.py table --out results.md
 
 --on val may be run any number of times and is what tuning looks at. --on test
@@ -21,6 +22,7 @@ every point, so that errors of opposite sign do not cancel.
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +35,9 @@ SIMPLE = ("gaussian-process", "random-forest")
 # The official lists where only the Gaussian process is scored, on published drag.
 OTHER_LISTS = ["medium", "scarce", "super_scarce", "high_drag", "low_drag",
                "rear_separation"]
+# The candidate picked by scripts/gp_candidates.py, by the rule in results/gp_candidates.md.
+CHOICE = REPO_SCORES.parent / "gp_candidates.json"
+CHOSEN = "gaussian-process-chosen"
 
 # The pass marks. PASS_MARKS.md says the same in words; neither changes after the
 # first training run.
@@ -118,6 +123,32 @@ def score_baseline(split):
     })
 
 
+def score_chosen(split, fingerprint):
+    """One test score of the picked candidate on published drag. Needs no car files."""
+    import gp_candidates
+
+    refuse_second_look(split, "test", CHOSEN)
+    key = json.loads(CHOICE.read_text())["chosen"]
+    if key == "matern":
+        sys.exit("refused: the pick is the current model, which already has its test score")
+    train = gp_candidates.load(study.tuning_runs(split, "train"), fingerprint)
+    runs = test_runs(split)
+    new = gp_candidates.load(runs, fingerprint, targets=False)
+    started = time.perf_counter()
+    predict = gp_candidates.CANDIDATES[key][1](train)
+    seconds = time.perf_counter() - started
+    published = study.published_cd(runs)
+    cars = [{"run": n, "cd": float(drag) / 1000, "cd_published": published[n]}
+            for n, drag in zip(runs, predict(new))]
+    save(split, "test", CHOSEN, {
+        "model": CHOSEN, "candidate": key, "split": split, "on": "test",
+        "number_of_cars": len(cars), "train_cars": len(train["drag"]),
+        "fit_seconds": round(seconds, 1),
+        "drag_error_counts_vs_published": counts([c["cd"] - c["cd_published"] for c in cars]),
+        "cars": cars,
+    })
+
+
 def score_net(run_dir, on):
     import nets
 
@@ -190,7 +221,7 @@ def table(out, scores_dir):
                   "|---|---|---|---|---|---|---|"]
         for result in rows:
             name = result["model"]
-            same = result["drag_error_counts_vs_same_points"]["mean_abs"]
+            same = result.get("drag_error_counts_vs_same_points", {}).get("mean_abs")
             published = result["drag_error_counts_vs_published"]["mean_abs"]
             pressure = result.get("pressure_rel_l2_percent")
             local = result.get("local_drag_error_counts_mean")
@@ -204,7 +235,8 @@ def table(out, scores_dir):
             elif name in SIMPLE and bar is not None and result is found.get((split, on, chosen)):
                 drag_mark = "the bar to beat"
             lines.append(
-                f"| {name} | {'-' if pressure is None else f'{pressure:.2f}%'} | {same:.2f} | "
+                f"| {name} | {'-' if pressure is None else f'{pressure:.2f}%'} | "
+                f"{'-' if same is None else f'{same:.2f}'} | "
                 f"{published:.2f} | {'-' if local is None else f'{local:.1f}'} | "
                 f"{pressure_mark} | {drag_mark} |")
         lines.append("")
@@ -221,6 +253,10 @@ def main():
     simple.add_argument("--on", choices=["val", "test"], required=True)
     baseline = commands.add_parser("baseline")
     baseline.add_argument("--split", choices=OTHER_LISTS, required=True)
+    chosen = commands.add_parser("chosen")
+    chosen.add_argument("--split", choices=["full", "medium", "scarce"], required=True)
+    chosen.add_argument("--fingerprint", type=Path,
+                        help="fingerprints.csv, only for a pick that reads the fingerprint")
     net = commands.add_parser("net")
     net.add_argument("--run-dir", type=Path, required=True)
     net.add_argument("--on", choices=["val", "test"], required=True)
@@ -233,6 +269,8 @@ def main():
         score_simple(args.split, args.on)
     elif args.command == "baseline":
         score_baseline(args.split)
+    elif args.command == "chosen":
+        score_chosen(args.split, args.fingerprint)
     elif args.command == "net":
         score_net(args.run_dir, args.on)
     else:
