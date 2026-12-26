@@ -289,8 +289,12 @@ The rules and marks for these checks were committed first, and every score is in
   WindsorML 32%. The less simply drag follows the design numbers, the further the
   simple model falls behind the networks.
 - **Other simple models.** On DrivAerML's main list a quadratic fit is level with the
-  Gaussian process (2.75 against 2.76 counts). With only 11 training cars a
-  straight-line fit is far better (14.19 against 35.91).
+  Gaussian process (2.75 against 2.76 counts).
+- **Very few cars.** On the official list with 11 training cars a straight-line fit has
+  14.19 counts against 35.91. That says little about the models, because the result
+  depends on which 11 cars are used. Over 100 random draws of 11 training cars the two
+  are equally good, and the Gaussian process swings from 9 to 32 counts
+  ([few_cars.json](few_cars.json)).
 - **Picking from 200 new starts.** The Gaussian process finds one of the five
   lowest-drag cars after a median of 14 cars on DrivAerML, 16 on AhmedML and 19 on
   WindsorML. Blind picking needs 52, 52 and 36. A straight-line fit needs 12, 11 and

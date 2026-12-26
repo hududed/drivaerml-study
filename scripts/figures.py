@@ -6,7 +6,7 @@
 DATA holds the dataset tables (manifest.json or splits/manifest.json,
 geo_parameters_all.csv, force_mom_constref_all.csv) and, for the two car
 pictures, run_419/, run_293/ and run_439/ as fetch_cars.py writes them.
---cars-dir names another folder for the cars. Without --data-dir only the seven
+--cars-dir names another folder for the cars. Without --data-dir only the eight
 figures that need the results folder alone are drawn. The leaderboard chart
 related_work_drag_error.png is a saved picture. --format pdf draws the charts as
 vector files for paper/main.tex; the two car pictures stay as PNG.
@@ -410,6 +410,43 @@ def lists_overview(results, out):
     save(fig, out, "lists_overview.png")
 
 
+def predicted_drag(results, out):
+    """Predicted against published drag on each main test list, two simple models."""
+    import summarize
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.75))
+    fig.subplots_adjust(left=0.085, right=0.99, top=0.80, bottom=0.17, wspace=0.27)
+    for ax, (prefix, title, _) in zip(axes, summarize.DATASETS.values()):
+        shown = []
+        for model, color, marker in (("linear", ORANGE, "s"), ("gaussian-process", BLUE, "o")):
+            name = f"{prefix}full_test_{model}"
+            predicted, true, _ = summarize.drags(name)
+            ax.scatter(true, predicted, s=13, color=color, marker=marker, linewidths=0, alpha=0.85)
+            ax.text(0.04, 0.955 if model == "linear" else 0.875,
+                    f"explains {100 * summarize.explained(name):.0f}%", color=color,
+                    transform=ax.transAxes, fontsize=7.5, va="top")
+            shown += [predicted, true]
+        low, high = np.min(shown) - 8, np.max(shown) + 8
+        ax.plot([low, high], [low, high], color=INK, linewidth=0.7, zorder=0)
+        ax.set_xlim(low, high)
+        ax.set_ylim(low, high)
+        ax.set_aspect("equal")
+        ax.xaxis.set_major_locator(plt.MultipleLocator(50))
+        ax.yaxis.set_major_locator(plt.MultipleLocator(50))
+        ax.set_title(title, pad=5, fontweight="bold")
+        ax.grid(color=RULE, linewidth=0.5)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("Predicted drag (counts)")
+    axes[1].set_xlabel("Published drag of each test car (counts)")
+    for x, marker, color, text in ((0.012, "s", ORANGE, "straight-line fit"),
+                                   (0.20, "o", BLUE, "Gaussian process")):
+        fig.add_artist(plt.Line2D([x], [0.965], marker=marker, markersize=4.5, color=color,
+                                  linestyle="none", markeredgewidth=0))
+        fig.text(x + 0.014, 0.965, text, fontsize=7.5, va="center")
+    fig.text(0.99, 0.965, "on the black line, the prediction is exact", fontsize=7.5,
+             va="center", ha="right", color=MUTED)
+    save(fig, out, "predicted_drag.png")
+
+
 def picking_more(results, out):
     """Share of 200 starts that have found a winner, against cars picked."""
     import summarize
@@ -608,6 +645,7 @@ def main():
     geometry_split(args.results, args.out)
     training_cost(args.results, args.out)
     lists_overview(args.results, args.out)
+    predicted_drag(args.results, args.out)
     picking_more(args.results, args.out)
     if args.data_dir:
         tables = Tables(args.data_dir)

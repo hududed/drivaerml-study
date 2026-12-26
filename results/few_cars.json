@@ -1,0 +1,68 @@
+{
+  "what": "Mean absolute drag error in counts on the main training cars left out, over 100 random draws of the cars fitted on",
+  "sizes": {
+    "11": {
+      "gaussian-process": {
+        "median": 16.99,
+        "middle_90": [
+          9.16,
+          31.58
+        ],
+        "lowest": 6.74,
+        "highest": 43.86
+      },
+      "linear": {
+        "median": 17.31,
+        "middle_90": [
+          11.94,
+          21.83
+        ],
+        "lowest": 8.81,
+        "highest": 24.18
+      },
+      "draws_where_the_line_is_closer": 47
+    },
+    "67": {
+      "gaussian-process": {
+        "median": 3.9,
+        "middle_90": [
+          3.31,
+          4.89
+        ],
+        "lowest": 3.09,
+        "highest": 5.6
+      },
+      "linear": {
+        "median": 5.48,
+        "middle_90": [
+          4.97,
+          5.94
+        ],
+        "lowest": 4.81,
+        "highest": 6.39
+      },
+      "draws_where_the_line_is_closer": 0
+    },
+    "133": {
+      "gaussian-process": {
+        "median": 2.89,
+        "middle_90": [
+          2.63,
+          3.3
+        ],
+        "lowest": 2.52,
+        "highest": 3.5
+      },
+      "linear": {
+        "median": 5.05,
+        "middle_90": [
+          4.72,
+          5.34
+        ],
+        "lowest": 4.57,
+        "highest": 5.45
+      },
+      "draws_where_the_line_is_closer": 0
+    }
+  }
+}

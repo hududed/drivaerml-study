@@ -174,6 +174,10 @@ def write_more_models(rows, games):
         "the three datasets, against 52, 52 and 36 for blind picking. All three pass. The "
         "median of a straight-line fit is as low or lower, though on WindsorML it takes longer "
         "from the harder starts (143 of 200 done by 30 cars, against 167).",
+        "", "![Predicted against published drag on three datasets](figures/predicted_drag.png)", "",
+        "*Every car of each main test list. The closer to the black line, the better. Published "
+        "drag is from DrivAerML, AhmedML and WindsorML (Ashton and others, 2024), and this chart "
+        "keeps their licence, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*",
         "", "The rules and marks were committed in [PASS_MARKS.md](../PASS_MARKS.md) before any of "
         "these scores.", "",
         "**One correction.** WindsorML was scored twice. Its summary table leaves out one of the "
@@ -213,6 +217,14 @@ def write_more_models(rows, games):
                      np.abs(1000 * np.array([best[str(n)] for n in runs]) - true))
     lines += [f"- {MODELS[m]}: {g[0]:+.2f} (from {g[1]:+.2f} to {g[2]:+.2f})"
               + (", level" if g[1] <= 0 <= g[2] else ", clearly worse") for m, g in gaps.items()]
+    swing = load(RESULTS / "few_cars.json")["sizes"]["11"]
+    spread = {m: "{:.1f} to {:.1f}".format(*swing[m]["middle_90"]) for m in ("gaussian-process", "linear")}
+    lines += ["", "The `super_scarce` rows say little about the models, because the result depends on "
+              "which few cars are used. Over 100 random draws of 11 of DrivAerML's 400 training cars, "
+              "scored on the training cars left over, the Gaussian process has a median of "
+              f"{swing['gaussian-process']['median']:.1f} counts (middle 90%: "
+              f"{spread['gaussian-process']}) and the straight-line fit {swing['linear']['median']:.1f} "
+              f"({spread['linear']}). This check was not planned in advance ([few_cars.json](few_cars.json))."]
     lines += ["", f"The best leaderboard entry (five large Transolvers, 2.19 counts) leads the Gaussian "
               f"process by {lead[0]:.2f} counts, with a range from {lead[1]:.2f} to {lead[2]:.2f}.",
               "", "## The picking game from 200 new starts", "",

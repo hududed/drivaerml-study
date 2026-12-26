@@ -10,6 +10,10 @@ Read time for the first part: about 2 minutes.
 - **Why the datasets differ.** On DrivAerML a plain straight-line fit already explains 96% of the differences in drag between test cars. On AhmedML it explains 76% and on WindsorML 32%. The less drag follows the design numbers in a straight line, the further the simple model falls behind the networks, which learn from the whole surface.
 - **Picking.** From 200 new random starts, one of the five lowest-drag cars is found after a median of 14, 16 and 19 cars on the three datasets, against 52, 52 and 36 for blind picking. All three pass. The median of a straight-line fit is as low or lower, though on WindsorML it takes longer from the harder starts (143 of 200 done by 30 cars, against 167).
 
+![Predicted against published drag on three datasets](figures/predicted_drag.png)
+
+*Every car of each main test list. The closer to the black line, the better. Published drag is from DrivAerML, AhmedML and WindsorML (Ashton and others, 2024), and this chart keeps their licence, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
 The rules and marks were committed in [PASS_MARKS.md](../PASS_MARKS.md) before any of these scores.
 
 **One correction.** WindsorML was scored twice. Its summary table leaves out one of the seven design numbers, which we found after the first scores. Both sets are below; the simple model misses all eight marks either way.
@@ -86,6 +90,8 @@ On DrivAerML's main list, each model's error minus the Gaussian process's, with 
 - Straight-line fit: +1.94 (from +1.12 to +2.78), clearly worse
 - Random forest: +5.64 (from +4.00 to +7.48), clearly worse
 - Nearest neighbours: +12.76 (from +9.86 to +15.73), clearly worse
+
+The `super_scarce` rows say little about the models, because the result depends on which few cars are used. Over 100 random draws of 11 of DrivAerML's 400 training cars, scored on the training cars left over, the Gaussian process has a median of 17.0 counts (middle 90%: 9.2 to 31.6) and the straight-line fit 17.3 (11.9 to 21.8). This check was not planned in advance ([few_cars.json](few_cars.json)).
 
 The best leaderboard entry (five large Transolvers, 2.19 counts) leads the Gaussian process by 0.57 counts, with a range from 0.02 to 1.20.
 
