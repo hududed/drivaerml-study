@@ -11,15 +11,20 @@ a public set of 484 car aerodynamics simulations. It asks two things:
 
 - **Pressure: yes.** Transolver and MeshGraphNet both pass marks written before
   training (7.56% and 13.13% error on 50 test cars).
-- **Drag: the simple model wins.** A Gaussian process on the car's 16 design
+- **Drag: the simple model wins against our two networks.** A Gaussian process on the car's 16 design
   numbers has 2.76 drag counts of error (1 count = 0.001 of the drag
-  coefficient). Neither neural model beats it.
+  coefficient). Neither of our two neural models beats it. Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards.
 - **Picking: yes, with the design numbers.** In a replay over 400 finished
   simulations, one of the five lowest-drag cars was found after a median of 16
   cars. A learned shape-only fingerprint took 35. Blind random picking averages
   about 67.
 - **Unusual shapes:** both neural models get worse; Transolver then misses its
   pressure mark. The Gaussian process stays at about 3 counts.
+- **The other six official lists:** the Gaussian process passes its mark on
+  three and misses on three ([results/other_lists.md](results/other_lists.md)).
+
+How this compares with other work is in the write-up's section
+[What others have done](results/WRITEUP.md#what-others-have-done-and-what-is-different-here).
 
 ![The study in one picture](results/figures/pipeline.png)
 
@@ -37,9 +42,10 @@ and 3.32 h. The picking game and the figures run on a laptop.
 
 ### Figures only
 
-From the saved scores, no training. The first command draws the four figures that
+From the saved scores, no training. The leaderboard comparison chart
+(`related_work_drag_error.png`) is a saved picture. The first command draws the four figures that
 need only this repository; with the dataset tables and three cars in `DATA` it
-draws all seven. Needs matplotlib, numpy, scipy, pillow and torch.
+draws all seven of the others. Needs matplotlib, numpy, scipy, pillow and torch.
 
 ```sh
 python3 scripts/figures.py
@@ -72,6 +78,11 @@ python3 scripts/fetch_cars.py --all          # about 19.5 GB
 $python scripts/judge.py simple --split full --on val
 $python scripts/judge.py simple --split full --on test
 $python scripts/judge.py simple --split geometry --on test
+
+# The other six official lists, seconds each
+for list in medium scarce super_scarce high_drag low_drag rear_separation; do
+    $python scripts/judge.py baseline --split $list
+done
 
 # Main split: the two neural models, about 6 hours
 bash scripts/train_main.sh

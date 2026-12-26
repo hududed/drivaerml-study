@@ -106,7 +106,8 @@ were not inspected; no test car shows a jump of that size (Transolver's worst is
 ## 5. Against published work
 
 The AB-UPT paper reports 4.81% pressure error for Transolver and 16.13% for a
-graph network (Graph U-Net, not MeshGraphNet) on the same split. It trained 500
+graph network (Graph U-Net, not MeshGraphNet) on its own random choice of 400
+training cars. It trained 500
 passes, with air-volume data too, on a much larger GPU, so this is a reference and
 not a like-for-like contest.
 

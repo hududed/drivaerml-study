@@ -1,10 +1,12 @@
 # Which car should we simulate next? (25 Dec 2026)
 
-Read time for the plain part: about 6 minutes. The full detail follows it.
+Read time for the plain part: about 14 minutes. The full detail follows it.
 
 ## The answer in plain words
 
-**Two neural models predict surface air pressure on a car well enough to pass their marks. Neither predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; the yardstick, blind picking with no model (random names drawn from a hat), averages about 67.**
+**Two neural models predict surface air pressure on a car well enough to pass their marks. Neither of our two neural models predicts drag (the air resistance pushing the car back) as well as a simple Gaussian process that sees only the car's 16 design numbers. In a replay over 400 finished simulations, picking with a Gaussian process on those 16 numbers found one of the five lowest-drag cars after a median of 16 cars; a learned shape fingerprint took 35; the yardstick, blind picking with no model (random names drawn from a hat), averages about 67.**
+
+Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards. On six further official lists, the Gaussian process passes its mark on three and misses on three.
 
 On unusual shapes held out of training, both neural models got worse and the Gaussian process stayed at about 3 drag counts.
 
@@ -129,6 +131,82 @@ The smaller official training sets (11, 67 and 133 cars) are not random: they we
 
 *Figure 6. A: published drag of the cars in each official training set; the smaller sets were chosen to cover both extremes. B: overlap between the out-of-range test cars and the main training set.*
 
+## What others have done, and what is different here
+
+**Most recent studies train large neural networks to predict the air flow over a car, then add up the drag from it. On the same 50 test cars, the best of them is about half a drag count closer than the Gaussian process used here, which reads only 16 design numbers. The two small neural models trained in this study are well behind both. On six further official lists the Gaussian process is mixed: it passes its mark on three and misses on three. We found no earlier study on this dataset that reports so plain a baseline, or that tests how much a drag model helps to choose the next car to simulate.**
+
+### A shared test
+
+[DrivAerML](https://arxiv.org/abs/2408.11969) holds 484 finished simulations of one car model reshaped with 16 design numbers, and its data page gives official lists of training and test cars. [FluidsBench](https://fluidsbench.org/releases/fluidsbench-dec2026-v2/), a public leaderboard, uses the same lists and publishes every entry's drag for every test car. So entries can be compared directly with this study: same 400 training cars, same 50 test cars, same published drag. We calculated the errors below from those files. The entrants ran their own models; the leaderboard did not re-run them.
+
+| Method | Learns from | Predicts | Drag error (counts) |
+|---|---|---|---|
+| Transolver, 5 large networks averaged (FluidsBench) | 400 cars, surface data | pressure, friction | 2.19 |
+| GeoTransolver, 10 large networks averaged (FluidsBench) | 400 cars, surface data | pressure, friction | 2.29 |
+| **Gaussian process (this study)** | 400 cars, 16 design numbers | drag only | **2.76** |
+| Stochos DIM-GP (FluidsBench) | 400 cars, 16 design numbers, surface and air data | pressure, friction, air flow | 2.80 |
+| GeoTransolver, drag directly ([Jia et al.](https://arxiv.org/abs/2607.17297)) | 400 cars, 8,192 surface points each | drag only | 4.97 |
+| **Transolver, 1 small network (this study)** | 400 cars, one surface point in ten | pressure, friction | **5.05** |
+| **MeshGraphNet, 1 small network (this study)** | 400 cars, one surface point in ten | pressure, friction | **13.09** |
+| [AB-UPT](https://arxiv.org/abs/2502.09692) | 400 cars, its own random choice | pressure, friction, air flow | other test cars, R² 0.963 |
+| [Transolver-3](https://arxiv.org/abs/2602.04940) | 400 cars, its own random choice | pressure, friction, air flow | other test cars, R² 0.972 |
+
+*Drag error is the mean over the 50 shared test cars. The last two rows used other test cars, so they cannot be compared; R² scores how closely predictions follow the truth, and 1 is perfect.*
+
+![Mean drag error of eleven models on the same 50 test cars](figures/related_work_drag_error.png)
+
+*Figure 7. Every full-training-set entry in the leaderboard's December 2026 release, beside this study's three models. Training hours are the entrants' own figures, for the networks that predict the surface, on different graphics cards, so they show scale only.*
+
+### The other six official lists
+
+The dataset has eight official lists. The two above are the ones this study first
+used; the Gaussian process was then scored once on each of the other six, with
+marks written first: no more than 0.5 counts above the middle (median)
+leaderboard entry on the same list. No neural model was trained for these.
+
+| List | Training cars | Test cars | Gaussian process | Leaderboard median | Mark: at most | Result | Place |
+|---|---|---|---|---|---|---|---|
+| medium | 133 | 50 | 3.37 | 3.26 | 3.76 | pass | 6th of 8 |
+| scarce | 67 | 50 | 3.63 | 3.99 | 4.49 | pass | 2nd of 9 |
+| super_scarce | 11 | 50 | 35.91 | 15.01 | 15.51 | **miss** | 8th of 10 |
+| high_drag | 339 | 97 | 4.19 | 5.17 | 5.67 | pass | 3rd of 6 |
+| low_drag | 339 | 97 | 3.33 | 2.46 | 2.96 | **miss** | 6th of 6 |
+| rear_separation | 339 | 97 | 3.51 | 2.69 | 3.19 | **miss** | 5th of 6 |
+
+*Drag error in counts, lower is better. Place counts the Gaussian process among
+the leaderboard's entries on that list.*
+
+It passes on the medium, scarce and high-drag lists, and on the scarce list only
+one entry is closer. It misses on three. With 11 training cars for 16 design
+numbers it fails outright (35.91 counts). On the low-drag list every entry is
+closer. On the rear-separation list it is 0.82 counts above the median. So the
+close result on the main split does not carry over to every way of choosing the
+training cars. Details are in [other_lists.md](other_lists.md).
+
+### Networks that predict the flow
+
+[Transolver](https://arxiv.org/abs/2402.02366) groups points that behave alike, so a network can handle a large surface. [GeoTransolver](https://arxiv.org/abs/2512.20399) also feeds the car's shape into every layer. AB-UPT and Transolver-3 are built to predict all of the simulation's millions of cells. [MeshGraphNet](https://arxiv.org/abs/2010.03409) passes messages between neighbouring points.
+
+The best entry leads the Gaussian process by 0.57 counts. Redrawing the 50 cars at random many times puts that lead between 0.01 and 1.19 counts, so it is small and only just clear of zero. For the next four entries the range includes zero. On the 97 unusual cars of the out-of-range split, the four best entries score 2.88 to 3.11 counts and the Gaussian process 2.99, which is level.
+
+Our small networks do not show the limits of neural models. The same Transolver design, made larger, trained on full surface data and averaged over five trainings, has less than half the error of ours.
+
+### Simple models on design numbers
+
+Fitting a Gaussian process (also called Kriging) to design numbers is common practice in the car industry, and how it compares with neural networks depends on the test. [Jacob et al.](https://arxiv.org/abs/2108.05798) found networks similar or worse when both learned from one family of shapes, and better once the networks learned from two. In [Benjamin and Iaccarino](https://arxiv.org/abs/2408.07318) networks clearly won: 95% of their errors were under 24 counts, against 58 for the Gaussian process. The closest case on DrivAerML is the Stochos entry above: a Gaussian process model reads the same 16 numbers and steers a network that draws the flow. Its 2.80 counts nearly match our 2.76.
+
+### Choosing the next simulation
+
+Letting a model propose the next design, simulating it, and repeating is called Bayesian optimization. [Janczuk et al.](https://doi.org/10.1017/jfm.2026.11244) used it with a Gaussian process to cut a simplified vehicle's drag by 6.5% in 60 new simulations. [Durasov et al.](https://arxiv.org/abs/2403.16732) picked from a pool of 1,500 generated car shapes, where their graph network beat a Gaussian process. Our picking game replays finished, far more detailed simulations.
+
+### Learning from shapes alone
+
+Two 2026 studies, [AREALS](https://arxiv.org/abs/2611.02066) and [GMP](https://arxiv.org/abs/2610.03363), first train a network on shapes without any simulations, then on DrivAerML flow data; both then reach the same accuracy with about half as many simulations. Our shape fingerprint is a far smaller version of that idea, and feeds a Gaussian process.
+
+### What this study does differently
+
+It puts the plainest baseline, a Gaussian process on 16 design numbers, beside neural models on two official DrivAerML splits and scores it on the other six, with pass marks written in advance and one scoring per model. On the main split that baseline comes within about 0.6 counts of networks that took hundreds of graphics-card hours, and needs no graphics card. It then asks whether the accuracy is useful: picking with it finds one of the five lowest-drag cars after a median of 16 cars, against 52 for blind picking. When only the shape is known, the fingerprint takes 35. The study also reports that 81 of the 97 out-of-range test cars sit in the main training list, a warning we did not find elsewhere. The limits are equally plain: the Gaussian process works only where every car comes from one template with known design numbers, and it gives no picture of the pressure.
+
 ---
 
 ## Full detail
@@ -151,11 +229,11 @@ Pass marks were written in `PASS_MARKS.md` before training. Errors are on the 50
 | Transolver | surface position and direction | 7.56% | 5.05 | 3.65 | pressure pass, drag fail |
 | MeshGraphNet | surface points joined to 16 nearest | 13.13% | 13.09 | 12.55 | pressure pass, drag fail |
 
-Pressure marks were 8.0% or less for Transolver and under 16.0% for MeshGraphNet, so both pass. The drag mark was to beat the simple model's 2.76 counts, and both fail. **The simple model wins on drag.** Transolver's 3.65 is closer, but it misses the fixed mark.
+Pressure marks were 8.0% or less for Transolver and under 16.0% for MeshGraphNet, so both pass. The drag mark was to beat the simple model's 2.76 counts, and both fail. **The simple model wins on drag against these two networks.** Transolver's 3.65 is closer, but it misses the fixed mark.
 
 Part of the gap is the yardstick. Keeping one surface point in ten shifts drag added up from points by 3.91 counts on these cars, so field models are scored against their same points while the simple model uses published drag. On published drag the simple model wins 2.76 against Transolver's 5.05; on the same points Transolver wins 3.65 against 5.23. The mark stays a fail. Most local drag error cancels in the net number: Transolver's local sum is 84.9 counts and only 4.3% is left in the net; MeshGraphNet's is 170.1 and 7.4% is left.
 
-For reference, the AB-UPT paper reports 4.81% pressure error for Transolver and 16.13% for a graph network on this split, with 500 passes, air-volume data and a much larger GPU. That is a reference, not a like-for-like contest. Another paper reports 0.116 for Transolver with a different setup; one number is not "the" state of the art.
+For reference, the AB-UPT paper reports 4.81% pressure error for Transolver and 16.13% for a graph network on its own random choice of 400 training cars, with 500 passes, air-volume data and a much larger GPU. That is a reference, not a like-for-like contest. Another paper reports 0.116 for Transolver with a different setup; one number is not "the" state of the art.
 
 ### The picking game and the shape fingerprint
 
@@ -174,7 +252,7 @@ The shape fingerprint is a small graph encoder that turns a car's shape into 48 
 
 ![Cars needed to find one of the five lowest-drag cars](figures/picking_game.png)
 
-*Figure 7. Cars picked before the first winner, one dot per start. Bar: median; box: middle half of starts; open triangles: no winner by 60 cars. Blind picking is simulated over the whole pool; its exact median is 52.*
+*Figure 8. Cars picked before the first winner, one dot per start. Bar: median; box: middle half of starts; open triangles: no winner by 60 cars. Blind picking is simulated over the whole pool; its exact median is 52.*
 
 The numbers behind the chart are in [picking_game.md](picking_game.md) and [picking_game.json](picking_game.json).
 
@@ -195,5 +273,15 @@ The numbers behind the chart are in [picking_game.md](picking_game.md) and [pick
 - AB-UPT, Table 4 pressure errors: https://arxiv.org/abs/2502.09692
 - RETO, Transolver at 0.116: https://arxiv.org/abs/2605.00062
 - AeroPartBench, cancelling drag errors: https://arxiv.org/abs/2612.04313
+- FluidsBench (2026), *FluidsBench submission results, release fluidsbench-dec2026-v2*: https://fluidsbench.org/releases/fluidsbench-dec2026-v2/
+- Jia and others (2026), *Multi-Granularity Conformal Prediction for Reliable Neural-Operator Automotive Aerodynamic Surrogates*: https://arxiv.org/abs/2607.17297
+- Zhou and others (2026), *Transolver-3: Scaling Up Transformer Solvers to Industrial-Scale Geometries*: https://arxiv.org/abs/2602.04940
+- Adams and others (2025), *GeoTransolver: Learning Physics on Irregular Domains Using Multi-scale Geometry Aware Physics Attention Transformer*: https://arxiv.org/abs/2512.20399
+- Jacob and others (2022), *Deep Learning for Real-Time Aerodynamic Evaluations of Arbitrary Vehicle Shapes*: https://arxiv.org/abs/2108.05798
+- Benjamin and others (2024), *A systematic dataset generation technique applied to data-driven automotive aerodynamics*: https://arxiv.org/abs/2408.07318
+- Durasov and others (2024), *Enabling Uncertainty Estimation in Iterative Neural Networks*: https://arxiv.org/abs/2403.16732
+- Chlon and others (2026), *Large Geometry Models Are Priors For Fast Physics Pretraining*: https://arxiv.org/abs/2611.02066
+- Medrano-Navarro and others (2026), *Geometry Meets Physics: Data-Efficient Pre-Training for Unstructured Neural PDE Solvers*: https://arxiv.org/abs/2610.03363
+- Janczuk and others (2026), *Bayesian optimisation of a roof extension/spoiler on a simplified vehicle, employing wall-resolved large eddy simulation*: https://doi.org/10.1017/jfm.2026.11244
 
 The DrivAerML data is licensed CC BY-SA 4.0.

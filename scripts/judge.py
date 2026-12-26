@@ -3,6 +3,7 @@
 
     judge.py simple --split full --on val|test
     judge.py net --run-dir runs/NAME --on val|test
+    judge.py baseline --split medium
     judge.py table --out results.md
 
 --on val may be run any number of times and is what tuning looks at. --on test
@@ -29,6 +30,9 @@ import study
 
 REPO_SCORES = Path(__file__).resolve().parent.parent / "results" / "scores"
 SIMPLE = ("gaussian-process", "random-forest")
+# The official lists where only the Gaussian process is scored, on published drag.
+OTHER_LISTS = ["medium", "scarce", "super_scarce", "high_drag", "low_drag",
+               "rear_separation"]
 
 # The pass marks. PASS_MARKS.md says the same in words; neither changes after the
 # first training run.
@@ -93,6 +97,25 @@ def score_simple(split, on):
                  "cd_published": published[n]} for n, cd in zip(runs, predict(runs))]
         save(split, on, name, {"model": name, "split": split, "on": on,
                                "number_of_cars": len(cars), **drag_summary(cars), "cars": cars})
+
+
+def score_baseline(split):
+    """One test score of the Gaussian process on published drag. Needs no car files."""
+    import simple_model
+
+    name = "gaussian-process"
+    refuse_second_look(split, "test", name)
+    predict = simple_model.fit(split)[name]
+    runs = test_runs(split)
+    published = study.published_cd(runs)
+    cars = [{"run": n, "cd": float(cd), "cd_published": published[n]}
+            for n, cd in zip(runs, predict(runs))]
+    save(split, "test", name, {
+        "model": name, "split": split, "on": "test", "number_of_cars": len(cars),
+        "train_cars": len(study.tuning_runs(split, "train")),
+        "drag_error_counts_vs_published": counts([c["cd"] - c["cd_published"] for c in cars]),
+        "cars": cars,
+    })
 
 
 def score_net(run_dir, on):
@@ -196,6 +219,8 @@ def main():
     simple = commands.add_parser("simple")
     simple.add_argument("--split", choices=["full", "geometry"], required=True)
     simple.add_argument("--on", choices=["val", "test"], required=True)
+    baseline = commands.add_parser("baseline")
+    baseline.add_argument("--split", choices=OTHER_LISTS, required=True)
     net = commands.add_parser("net")
     net.add_argument("--run-dir", type=Path, required=True)
     net.add_argument("--on", choices=["val", "test"], required=True)
@@ -206,6 +231,8 @@ def main():
 
     if args.command == "simple":
         score_simple(args.split, args.on)
+    elif args.command == "baseline":
+        score_baseline(args.split)
     elif args.command == "net":
         score_net(args.run_dir, args.on)
     else:
