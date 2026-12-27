@@ -1,0 +1,118 @@
+{
+  "name": "meshgraphnet",
+  "split": "full",
+  "config": {
+    "layers": 10,
+    "width": 128,
+    "points": 8192,
+    "neighbours": 16,
+    "edge_scale_m": 0.1
+  },
+  "epochs": 100,
+  "lr": 0.001,
+  "smoke": false,
+  "seed": 3,
+  "seconds": 15510,
+  "history": [
+    {
+      "pass": 5,
+      "loss": 0.1836,
+      "val_pressure_rel_l2_percent": 29.216
+    },
+    {
+      "pass": 10,
+      "loss": 0.11757,
+      "val_pressure_rel_l2_percent": 24.116
+    },
+    {
+      "pass": 15,
+      "loss": 0.10077,
+      "val_pressure_rel_l2_percent": 20.368
+    },
+    {
+      "pass": 20,
+      "loss": 0.0935,
+      "val_pressure_rel_l2_percent": 19.946
+    },
+    {
+      "pass": 25,
+      "loss": 0.08924,
+      "val_pressure_rel_l2_percent": 19.589
+    },
+    {
+      "pass": 30,
+      "loss": 0.08308,
+      "val_pressure_rel_l2_percent": 19.261
+    },
+    {
+      "pass": 35,
+      "loss": 0.07954,
+      "val_pressure_rel_l2_percent": 18.227
+    },
+    {
+      "pass": 40,
+      "loss": 0.07729,
+      "val_pressure_rel_l2_percent": 18.207
+    },
+    {
+      "pass": 45,
+      "loss": 0.07488,
+      "val_pressure_rel_l2_percent": 19.075
+    },
+    {
+      "pass": 50,
+      "loss": 0.07137,
+      "val_pressure_rel_l2_percent": 17.403
+    },
+    {
+      "pass": 55,
+      "loss": 0.06879,
+      "val_pressure_rel_l2_percent": 17.432
+    },
+    {
+      "pass": 60,
+      "loss": 0.06542,
+      "val_pressure_rel_l2_percent": 16.656
+    },
+    {
+      "pass": 65,
+      "loss": 0.06314,
+      "val_pressure_rel_l2_percent": 16.932
+    },
+    {
+      "pass": 70,
+      "loss": 0.05853,
+      "val_pressure_rel_l2_percent": 15.781
+    },
+    {
+      "pass": 75,
+      "loss": 0.05554,
+      "val_pressure_rel_l2_percent": 15.433
+    },
+    {
+      "pass": 80,
+      "loss": 0.05309,
+      "val_pressure_rel_l2_percent": 14.969
+    },
+    {
+      "pass": 85,
+      "loss": 0.05034,
+      "val_pressure_rel_l2_percent": 14.831
+    },
+    {
+      "pass": 90,
+      "loss": 0.04875,
+      "val_pressure_rel_l2_percent": 14.45
+    },
+    {
+      "pass": 95,
+      "loss": 0.0477,
+      "val_pressure_rel_l2_percent": 14.456
+    },
+    {
+      "pass": 100,
+      "loss": 0.04886,
+      "val_pressure_rel_l2_percent": 14.284
+    }
+  ]
+}

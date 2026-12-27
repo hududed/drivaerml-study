@@ -10,10 +10,11 @@ a public set of 484 car aerodynamics simulations. It asks two things:
 ## The answer
 
 - **Pressure: yes.** Transolver and MeshGraphNet both pass marks written before
-  training (7.56% and 13.13% error on 50 test cars).
+  training (7.56% and 13.13% error on 50 test cars). Trained four more times each, they
+  pass every time ([results/repeats.md](results/repeats.md)).
 - **Drag: the simple model wins against our two networks.** A Gaussian process on the car's 16 design
   numbers has 2.76 drag counts of error (1 count = 0.001 of the drag
-  coefficient). Neither of our two neural models beats it. Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards.
+  coefficient). Neither of our two neural models gets below that in any of five trainings. Much larger neural networks on a public leaderboard are closer on the same 50 test cars, by about half a drag count, after hundreds of hours of training on graphics cards.
 - **Picking: yes, with the design numbers.** In a replay over 400 finished
   simulations, one of the five lowest-drag cars was found after a median of 16
   cars. A learned shape-only fingerprint took 35. Blind random picking averages
@@ -22,31 +23,36 @@ a public set of 484 car aerodynamics simulations. It asks two things:
   pressure mark. The Gaussian process stays at about 3 counts.
 - **The other six official lists:** the Gaussian process passes its mark on
   three and misses on three ([results/other_lists.md](results/other_lists.md)).
+- **Two more datasets:** the close result does not carry over. On AhmedML and
+  WindsorML the Gaussian process passes 1 of 16 marks. Picking works on all three
+  datasets, with almost any simple model
+  ([results/more_models.md](results/more_models.md)).
 
 How this compares with other work is in the write-up's section
 [What others have done](results/WRITEUP.md#what-others-have-done-and-what-is-different-here).
 
 ![The study in one picture](results/figures/pipeline.png)
 
-The full write-up is [results/WRITEUP.md](results/WRITEUP.md), and as a paper in
-[paper.pdf](paper.pdf). The marks, written
-before training, are in [PASS_MARKS.md](PASS_MARKS.md). This is a small study on
-one dataset: it replays finished simulations and runs no new ones.
+The full write-up is [results/WRITEUP.md](results/WRITEUP.md), also as an easy-to-read
+PDF in [paper.pdf](paper.pdf). [paper_tmlr.pdf](paper_tmlr.pdf) is the formal version, in
+the template of the journal TMLR; it has not been submitted or reviewed. The marks, written
+before training, are in [PASS_MARKS.md](PASS_MARKS.md). This is a small study: it replays
+finished simulations and runs no new ones.
 
 ## Hardware
 
 All training ran on one NVIDIA Jetson AGX Orin 64 GB (Python 3.12, CUDA 13.2).
 Main split: Transolver 1.73 h, MeshGraphNet 4.33 h. Out-of-range split: 1.32 h
-and 3.32 h. The picking game and the figures run on a laptop.
+and 3.32 h. The simple models, the picking game and the figures run on a laptop.
 
 ## Rerun it
 
 ### Figures only
 
 From the saved scores, no training. The leaderboard comparison chart
-(`related_work_drag_error.png`) is a saved picture. The first command draws the five figures that
+(`related_work_drag_error.png`) is a saved picture. The first command draws the eight figures that
 need only this repository; with the dataset tables and three cars in `DATA` it
-draws all eight of the others. Needs matplotlib, numpy, scipy, pillow and torch.
+draws all eleven of the others. Needs matplotlib, numpy, scipy, pillow and torch.
 
 ```sh
 python3 scripts/figures.py
@@ -61,6 +67,15 @@ To rebuild `paper.pdf` from the write-up (needs Chrome):
 
 ```sh
 uv run --no-project --with markdown python scripts/paper.py
+```
+
+To rebuild `paper_tmlr.pdf` (needs LaTeX with `latexmk`). The first command turns the
+saved scores into the tables, the second draws the charts as vector files:
+
+```sh
+python3 scripts/summarize.py
+python3 scripts/figures.py --data-dir DATA --format pdf --out paper/figures
+bash scripts/paper_tmlr.sh
 ```
 
 ### The whole study
@@ -101,6 +116,16 @@ bash scripts/train_geometry.sh
 $python scripts/judge.py net --run-dir $STUDY_RUNS/transolver_geometry --on test
 $python scripts/judge.py net --run-dir $STUDY_RUNS/meshgraphnet_geometry --on test
 
+# Four more trainings of each neural model on the main split, about 26 hours,
+# scored as they finish
+bash scripts/train_repeats.sh
+
+# Two more datasets and five simple models on every official list, minutes on a laptop
+$python scripts/fetch_tables.py --data $STUDY_DATA
+for data in drivaerml ahmedml windsorml windsorml-complete; do
+    $python scripts/judge.py tables --data $data --on test
+done
+
 # The score table
 $python scripts/judge.py table --out $STUDY_RUNS/results.md
 
@@ -127,6 +152,16 @@ python3 scripts/picking.py --data-dir DATA --fingerprint DATA/fingerprints.csv \
 python3 scripts/figures.py
 ```
 
+The larger game, from 200 new starts on three datasets (`fetch_tables.py` adds the
+other two to `DATA`):
+
+```sh
+STUDY_DATA=DATA python3 scripts/picking_more.py --fingerprint DATA/fingerprints.csv \
+    --data drivaerml ahmedml windsorml --out results/picking_more.json
+STUDY_DATA=DATA python3 scripts/picking_more.py --data windsorml-complete \
+    --out results/picking_more_windsorml.json
+```
+
 To stop training, `pkill -TERM -f scripts/train.py`. It saves a checkpoint, and
 the same start command carries on from there.
 
@@ -136,40 +171,48 @@ the same start command carries on from there.
 |---|---|
 | `PASS_MARKS.md` | The marks each model must reach, written before training |
 | `results/` | Write-ups, scores, logs and figures |
+| `paper/` | LaTeX source of `paper_tmlr.pdf`; its tables and charts are drawn from `results/` |
 | `requirements.txt`, `requirements.lock` | Pinned packages (direct, and everything installed) |
 | `scripts/env.sh`, `setup.sh`, `sync.sh` | Study folder, Python environment, copy to another machine |
 | `scripts/fetch_cars.py` | Downloads the thinned surface files |
 | `scripts/study.py` | Shared code: splits, a car's files, how drag adds up |
 | `scripts/simple_model.py` | Gaussian process and random forest on the 16 design numbers |
+| `scripts/simple_models.py` | Five simple models on the lists of three datasets |
+| `scripts/few_cars.py` | How much the error swings with the choice of a few training cars |
+| `scripts/fetch_tables.py` | Downloads the design numbers and drag of AhmedML and WindsorML |
 | `scripts/gp_candidates.py` | Variations of the Gaussian process, scored without the test cars |
 | `scripts/nets.py`, `train.py` | Transolver and MeshGraphNet from PhysicsNeMo, and their trainer |
-| `scripts/train_main.sh`, `train_geometry.sh`, `start_training.sh` | Start training runs |
+| `scripts/train_main.sh`, `train_geometry.sh`, `train_repeats.sh`, `start_training.sh` | Start training runs |
 | `scripts/fingerprint.py`, `start_fingerprint.sh` | The shape-only encoder |
-| `scripts/picking.py` | The car-picking game |
+| `scripts/picking.py`, `picking_more.py` | The car-picking game, and the larger one from 200 starts |
 | `scripts/judge.py` | The only script that reads test cars; scores once and tabulates |
+| `scripts/summarize.py` | Turns the saved scores into tables |
 | `scripts/figures.py`, `render.py` | Draw the figures |
-| `scripts/paper.py` | Makes `paper.pdf` from the write-up |
+| `scripts/paper.py`, `paper_tmlr.sh` | Make `paper.pdf` and `paper_tmlr.pdf` |
 | `scripts/drag_check.py`, `drag_full_mesh.py`, `gpu_step.py` | Day-one checks |
 
 ## Licences
 
-- **Code** (everything outside `results/`, except `PASS_MARKS.md` and
-  `paper.pdf`): [MIT](LICENSE).
-- **The write-up, the paper, the results and the charts** (`results/`, `paper.pdf`
-  and `PASS_MARKS.md`): [CC BY 4.0](LICENSE-results), except the three pictures
-  below.
-- **Three pictures made from the DrivAerML data** (Ashton et al., 2024):
+- **Code** (everything outside `results/` and `paper/`, except `PASS_MARKS.md` and
+  the two PDFs): [MIT](LICENSE).
+- **The write-up, the two papers, the results and the charts** (`results/`, `paper/`,
+  `paper.pdf`, `paper_tmlr.pdf` and `PASS_MARKS.md`): [CC BY 4.0](LICENSE-results),
+  except the four pictures below.
+- **The journal's template** (`paper/tmlr.sty`, `paper/tmlr.bst`):
+  [Apache 2.0](paper/LICENSE-tmlr-style), from https://github.com/JmlrOrg/tmlr-style-file.
+- **Four pictures made from the datasets' own values** (Ashton et al., 2024):
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the licence of
-  the data, also where they appear in `paper.pdf`.
+  the data, also where they appear in the two PDFs.
 
-| Picture | In the write-up | What it takes from DrivAerML |
+| Picture | In the write-up | What it takes from the data |
 |---|---|---|
 | `results/figures/surface_pressure.png` | Figure 2 | The surface and pressure of one car, with new colours and viewpoint |
 | `results/figures/shape_comparison.png` | Figure 3 | The surfaces of three cars, with new colours and viewpoint |
 | `results/figures/split_traps.png` | Figure 6 | The published drag of the training cars and the official lists |
+| `results/figures/predicted_drag.png` | not in it; in `results/more_models.md` | The published drag of test cars, also from AhmedML and WindsorML |
 
-DrivAerML's own values quoted in the result files, such as each car's published
-drag, also stay CC BY-SA 4.0.
+The datasets' own values quoted in the result files, such as each car's published
+drag, also stay CC BY-SA 4.0. That holds for DrivAerML, AhmedML and WindsorML.
 
 ## Data and credit
 
@@ -181,6 +224,9 @@ No simulation data and no trained weights are kept in this repository.
   (paper: https://arxiv.org/abs/2408.11969)
 - **Thinned copy** (one surface point in ten) by Emmi AI, CC BY-SA 4.0:
   https://huggingface.co/datasets/mistralai/DrivAerML_subsampled_10x
+- **AhmedML** and **WindsorML**, Ashton and others, 2024, CC BY-SA 4.0:
+  https://huggingface.co/datasets/neashton/ahmedml and
+  https://huggingface.co/datasets/neashton/windsorml
 - **NVIDIA PhysicsNeMo** for the models: https://github.com/NVIDIA/physicsnemo
 
 The two car pictures (Figures 2 and 3) are drawn from the thinned copy.

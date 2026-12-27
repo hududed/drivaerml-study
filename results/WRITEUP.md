@@ -299,6 +299,13 @@ The rules and marks for these checks were committed first, and every score is in
   lowest-drag cars after a median of 14 cars on DrivAerML, 16 on AhmedML and 19 on
   WindsorML. Blind picking needs 52, 52 and 36. A straight-line fit needs 12, 11 and
   19, so the picking does not depend on the Gaussian process.
+- **Five trainings of each neural model.** The results hold, and the first training was
+  a lucky one. Over five trainings Transolver has a pressure error of 7.58% (spread
+  0.02) and a drag error of 4.25 counts on the same points (spread 0.46), and
+  MeshGraphNet has 13.11% (0.08) and 13.16 counts (0.67). Every training passes the
+  pressure mark and none passes the drag mark. The 3.65 and 12.55 counts used in the
+  rest of this write-up are from the first training, the best of the five for both
+  ([repeats.md](repeats.md)).
 - **One correction.** WindsorML's summary table leaves out one of its design numbers.
   We found this after the first scores, added the number and scored again. The result
   is no pass either way.

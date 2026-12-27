@@ -1,7 +1,8 @@
 The contents of results/ (the write-up, scores, logs, tables and charts),
-PASS_MARKS.md and the paper built from them (paper.pdf) are Copyright 2026
-Hud Wahab and licensed under Creative Commons Attribution 4.0 International
-(CC BY 4.0), except for what is listed here.
+PASS_MARKS.md, the papers built from them (paper.pdf and paper_tmlr.pdf) and
+the LaTeX source in paper/ are Copyright 2026 Hud Wahab and licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0), except for what is
+listed here.
 
 Exceptions, licensed under Creative Commons Attribution-ShareAlike 4.0
 International (CC BY-SA 4.0,
@@ -10,15 +11,22 @@ https://creativecommons.org/licenses/by-sa/4.0/legalcode):
   results/figures/surface_pressure.png   (Figure 2 of the write-up and paper)
   results/figures/shape_comparison.png   (Figure 3)
   results/figures/split_traps.png        (Figure 6)
+  results/figures/predicted_drag.png     (in results/more_models.md)
 
-These three pictures are made from the DrivAerML data (Ashton et al., 2024,
+The first three pictures are made from the DrivAerML data (Ashton et al., 2024,
 https://arxiv.org/abs/2408.11969), which is CC BY-SA 4.0. Figures 2 and 3 are
 drawn from the thinned copy by Emmi AI, also CC BY-SA 4.0, with new colours
 and viewpoints. Figure 6 plots the dataset's published drag values and its
-official lists of cars. The same licence applies to them inside paper.pdf.
+official lists of cars. The same licence applies to them inside paper.pdf and
+paper_tmlr.pdf. The fourth plots the published drag of test cars from DrivAerML,
+AhmedML and WindsorML (Ashton et al., 2024), all CC BY-SA 4.0. The vector copies
+of the last two in paper/figures/ keep that licence too.
 
-DrivAerML's own values that are quoted in the result files, such as each car's
-published drag, also stay under DrivAerML's CC BY-SA 4.0.
+Values from DrivAerML, AhmedML and WindsorML that are quoted in the result files,
+such as each car's published drag, also stay under those datasets' CC BY-SA 4.0.
+
+The TMLR template files paper/tmlr.sty and paper/tmlr.bst are under Apache 2.0
+(file paper/LICENSE-tmlr-style).
 
 The code is under the MIT licence (file LICENSE).
 

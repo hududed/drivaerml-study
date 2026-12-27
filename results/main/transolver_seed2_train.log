@@ -1,0 +1,137 @@
+loaded 400 training and 34 validation cars in 4 s
+$STUDY_ROOT/venv/lib/python3.12/site-packages/torch/cuda/__init__.py:422: UserWarning: Found GPU0 Orin which is of compute capability (CC) 8.7.
+The following list shows the CCs this version of PyTorch was built for and the hardware CCs it supports:
+- 8.0 which supports hardware CC >=8.0,<9.0 except {8.7}
+- 9.0 which supports hardware CC >=9.0,<10.0
+- 10.0 which supports hardware CC >=10.0,<11.0 except {10.1}
+- 11.0 which supports hardware CC >=11.0,<12.0
+- 12.0 which supports hardware CC >=12.0,<13.0
+No published PyTorch CUDA builds for release 2.13.0+cu132 support this GPU. Visit https://pytorch.org/get-started/locally/ to find a compatible release.
+  _warn_unsupported_code(d, device_cc, code_ccs)
+transolver {'layers': 8, 'width': 256, 'points': 16384}, 5961284 parameters
+projected: 0.152 s per step, 1.7 h for the whole run (validation not counted)
+pass 1.0/100 loss 0.6760 lr 1.93e-04 about 1.7 h left
+pass 1.9/100 loss 0.5410 lr 3.87e-04 about 1.7 h left
+pass 2.9/100 loss 0.4676 lr 5.82e-04 about 1.7 h left
+pass 3.9/100 loss 0.3925 lr 7.76e-04 about 1.7 h left
+pass 4.9/100 loss 0.3169 lr 9.71e-04 about 1.6 h left
+pass 5: loss 0.3047 validation pressure error 32.97%
+pass 5.7/100 loss 0.2494 lr 1.00e-03 about 1.7 h left
+pass 6.7/100 loss 0.1999 lr 9.99e-04 about 1.6 h left
+pass 7.7/100 loss 0.1685 lr 9.98e-04 about 1.6 h left
+pass 8.6/100 loss 0.1457 lr 9.96e-04 about 1.6 h left
+pass 9.6/100 loss 0.1310 lr 9.94e-04 about 1.6 h left
+pass 10: loss 0.1280 validation pressure error 21.19%
+pass 10.5/100 loss 0.1203 lr 9.92e-04 about 1.6 h left
+pass 11.5/100 loss 0.1107 lr 9.89e-04 about 1.5 h left
+pass 12.4/100 loss 0.1070 lr 9.85e-04 about 1.5 h left
+pass 13.4/100 loss 0.0994 lr 9.81e-04 about 1.5 h left
+pass 14.4/100 loss 0.0959 lr 9.76e-04 about 1.5 h left
+pass 15: loss 0.0925 validation pressure error 18.30%
+pass 15.3/100 loss 0.0908 lr 9.72e-04 about 1.5 h left
+pass 16.2/100 loss 0.0880 lr 9.66e-04 about 1.5 h left
+pass 17.2/100 loss 0.0863 lr 9.60e-04 about 1.4 h left
+pass 18.2/100 loss 0.0818 lr 9.53e-04 about 1.4 h left
+pass 19.2/100 loss 0.0802 lr 9.46e-04 about 1.4 h left
+pass 20: loss 0.0770 validation pressure error 15.88%
+pass 20.1/100 loss 0.0764 lr 9.40e-04 about 1.4 h left
+pass 21.0/100 loss 0.0765 lr 9.32e-04 about 1.4 h left
+pass 22.0/100 loss 0.0734 lr 9.24e-04 about 1.4 h left
+pass 23.0/100 loss 0.0725 lr 9.15e-04 about 1.3 h left
+pass 24.0/100 loss 0.0717 lr 9.06e-04 about 1.3 h left
+pass 25.0/100 loss 0.0684 lr 8.96e-04 about 1.3 h left
+pass 25: loss 0.0682 validation pressure error 14.76%
+pass 25.8/100 loss 0.0678 lr 8.87e-04 about 1.3 h left
+pass 26.8/100 loss 0.0651 lr 8.77e-04 about 1.3 h left
+pass 27.8/100 loss 0.0641 lr 8.66e-04 about 1.3 h left
+pass 28.8/100 loss 0.0645 lr 8.55e-04 about 1.2 h left
+pass 29.7/100 loss 0.0619 lr 8.43e-04 about 1.2 h left
+pass 30: loss 0.0611 validation pressure error 13.67%
+pass 30.6/100 loss 0.0615 lr 8.33e-04 about 1.2 h left
+pass 31.6/100 loss 0.0588 lr 8.21e-04 about 1.2 h left
+pass 32.5/100 loss 0.0587 lr 8.09e-04 about 1.2 h left
+pass 33.5/100 loss 0.0581 lr 7.96e-04 about 1.2 h left
+pass 34.5/100 loss 0.0558 lr 7.82e-04 about 1.1 h left
+pass 35: loss 0.0548 validation pressure error 13.41%
+pass 35.4/100 loss 0.0546 lr 7.71e-04 about 1.1 h left
+pass 36.3/100 loss 0.0536 lr 7.57e-04 about 1.1 h left
+pass 37.3/100 loss 0.0541 lr 7.43e-04 about 1.1 h left
+pass 38.3/100 loss 0.0525 lr 7.29e-04 about 1.1 h left
+pass 39.3/100 loss 0.0509 lr 7.15e-04 about 1.1 h left
+pass 40: loss 0.0517 validation pressure error 12.91%
+pass 40.1/100 loss 0.0512 lr 7.02e-04 about 1.0 h left
+pass 41.1/100 loss 0.0496 lr 6.87e-04 about 1.0 h left
+pass 42.1/100 loss 0.0481 lr 6.72e-04 about 1.0 h left
+pass 43.1/100 loss 0.0472 lr 6.57e-04 about 1.0 h left
+pass 44.1/100 loss 0.0474 lr 6.41e-04 about 1.0 h left
+pass 45: loss 0.0463 validation pressure error 11.93%
+pass 45.0/100 loss 0.0463 lr 6.27e-04 about 1.0 h left
+pass 46.0/100 loss 0.0458 lr 6.11e-04 about 0.9 h left
+pass 47.0/100 loss 0.0442 lr 5.95e-04 about 0.9 h left
+pass 47.9/100 loss 0.0437 lr 5.79e-04 about 0.9 h left
+pass 48.9/100 loss 0.0438 lr 5.63e-04 about 0.9 h left
+pass 49.9/100 loss 0.0424 lr 5.48e-04 about 0.9 h left
+pass 50: loss 0.0423 validation pressure error 11.51%
+pass 50.8/100 loss 0.0418 lr 5.33e-04 about 0.9 h left
+pass 51.7/100 loss 0.0412 lr 5.17e-04 about 0.8 h left
+pass 52.7/100 loss 0.0402 lr 5.01e-04 about 0.8 h left
+pass 53.7/100 loss 0.0391 lr 4.85e-04 about 0.8 h left
+pass 54.7/100 loss 0.0387 lr 4.69e-04 about 0.8 h left
+pass 55: loss 0.0380 validation pressure error 10.80%
+pass 55.5/100 loss 0.0379 lr 4.55e-04 about 0.8 h left
+pass 56.5/100 loss 0.0370 lr 4.39e-04 about 0.8 h left
+pass 57.5/100 loss 0.0379 lr 4.24e-04 about 0.7 h left
+pass 58.5/100 loss 0.0361 lr 4.08e-04 about 0.7 h left
+pass 59.5/100 loss 0.0360 lr 3.92e-04 about 0.7 h left
+pass 60: loss 0.0353 validation pressure error 10.38%
+pass 60.3/100 loss 0.0350 lr 3.78e-04 about 0.7 h left
+pass 61.3/100 loss 0.0343 lr 3.63e-04 about 0.7 h left
+pass 62.3/100 loss 0.0336 lr 3.48e-04 about 0.7 h left
+pass 63.3/100 loss 0.0335 lr 3.33e-04 about 0.6 h left
+pass 64.2/100 loss 0.0329 lr 3.18e-04 about 0.6 h left
+pass 65: loss 0.0316 validation pressure error 9.70%
+pass 65.1/100 loss 0.0314 lr 3.05e-04 about 0.6 h left
+pass 66.1/100 loss 0.0319 lr 2.90e-04 about 0.6 h left
+pass 67.1/100 loss 0.0309 lr 2.76e-04 about 0.6 h left
+pass 68.1/100 loss 0.0302 lr 2.61e-04 about 0.6 h left
+pass 69.0/100 loss 0.0301 lr 2.48e-04 about 0.5 h left
+pass 70: loss 0.0295 validation pressure error 9.30%
+pass 70.0/100 loss 0.0295 lr 2.34e-04 about 0.5 h left
+pass 71.0/100 loss 0.0287 lr 2.21e-04 about 0.5 h left
+pass 72.0/100 loss 0.0286 lr 2.08e-04 about 0.5 h left
+pass 72.9/100 loss 0.0282 lr 1.95e-04 about 0.5 h left
+pass 73.9/100 loss 0.0274 lr 1.83e-04 about 0.5 h left
+pass 74.9/100 loss 0.0270 lr 1.71e-04 about 0.4 h left
+pass 75: loss 0.0271 validation pressure error 8.89%
+pass 75.8/100 loss 0.0266 lr 1.61e-04 about 0.4 h left
+pass 76.8/100 loss 0.0262 lr 1.49e-04 about 0.4 h left
+pass 77.7/100 loss 0.0261 lr 1.38e-04 about 0.4 h left
+pass 78.7/100 loss 0.0254 lr 1.28e-04 about 0.4 h left
+pass 79.7/100 loss 0.0252 lr 1.17e-04 about 0.4 h left
+pass 80: loss 0.0250 validation pressure error 8.40%
+pass 80.6/100 loss 0.0247 lr 1.09e-04 about 0.3 h left
+pass 81.5/100 loss 0.0246 lr 9.94e-05 about 0.3 h left
+pass 82.5/100 loss 0.0240 lr 9.04e-05 about 0.3 h left
+pass 83.5/100 loss 0.0239 lr 8.19e-05 about 0.3 h left
+pass 84.5/100 loss 0.0234 lr 7.38e-05 about 0.3 h left
+pass 85: loss 0.0231 validation pressure error 8.25%
+pass 85.3/100 loss 0.0233 lr 6.70e-05 about 0.3 h left
+pass 86.3/100 loss 0.0230 lr 5.98e-05 about 0.2 h left
+pass 87.3/100 loss 0.0224 lr 5.30e-05 about 0.2 h left
+pass 88.3/100 loss 0.0223 lr 4.67e-05 about 0.2 h left
+pass 89.3/100 loss 0.0221 lr 4.09e-05 about 0.2 h left
+pass 90: loss 0.0219 validation pressure error 7.88%
+pass 90.1/100 loss 0.0219 lr 3.62e-05 about 0.2 h left
+pass 91.1/100 loss 0.0218 lr 3.13e-05 about 0.2 h left
+pass 92.1/100 loss 0.0215 lr 2.69e-05 about 0.1 h left
+pass 93.0/100 loss 0.0215 lr 2.30e-05 about 0.1 h left
+pass 94.0/100 loss 0.0213 lr 1.96e-05 about 0.1 h left
+pass 95: loss 0.0211 validation pressure error 7.75%
+pass 95.0/100 loss 0.0211 lr 1.68e-05 about 0.1 h left
+pass 96.0/100 loss 0.0211 lr 1.44e-05 about 0.1 h left
+pass 97.0/100 loss 0.0212 lr 1.25e-05 about 0.1 h left
+pass 98.0/100 loss 0.0208 lr 1.11e-05 about 0.0 h left
+pass 98.9/100 loss 0.0208 lr 1.03e-05 about 0.0 h left
+pass 99.9/100 loss 0.0208 lr 1.00e-05 about 0.0 h left
+pass 100: loss 0.0208 validation pressure error 7.65%
+finished at step 40000/40000 after 1.75 h, peak GPU memory 1.95 GB

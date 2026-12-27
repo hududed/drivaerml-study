@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrrrl}
+\toprule
+ & \multicolumn{2}{c}{DrivAerML} & \multicolumn{2}{c}{AhmedML} & \multicolumn{2}{c}{WindsorML} & DrivAerML error minus \\ Model & Error & $R^2$ & Error & $R^2$ & Error & $R^2$ & the GP's (95\% range) \\
+\midrule
+Gaussian process & 2.76 & 0.98 & 9.54 & 0.92 & 14.46 & 0.71 & -- \\
+Quadratic fit & 2.75 & 0.99 & 17.64 & 0.77 & 21.12 & 0.39 & $-0.01$ ($-0.39$ to $+0.38$) \\
+Straight-line fit & 4.70 & 0.96 & 18.22 & 0.76 & 21.80 & 0.32 & $+1.94$ ($+1.12$ to $+2.78$) \\
+Random forest & 8.40 & 0.86 & 15.72 & 0.82 & 17.32 & 0.60 & $+5.64$ ($+4.00$ to $+7.48$) \\
+Nearest neighbours & 15.52 & 0.59 & 22.72 & 0.55 & 18.87 & 0.42 & $+12.76$ ($+9.86$ to $+15.73$) \\
+\bottomrule
+\end{tabular}

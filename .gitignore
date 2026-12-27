@@ -19,3 +19,7 @@ __pycache__/
 .venv/
 venv/
 .cache/
+
+# LaTeX build, and the copy without the author's name
+paper/build/
+*anonymous*.pdf

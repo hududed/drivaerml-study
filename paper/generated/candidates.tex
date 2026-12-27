@@ -1,0 +1,17 @@
+\begin{tabular}{lrrr}
+\toprule
+Model & 10-fold, 400 cars & Validation, 34 cars & All 434 \\
+\midrule
+Current model: Mat\'ern 5/2, one length per design number & 2.273 & 1.795 & 2.236 \\
+RBF, one length per design number & 2.386 & 1.913 & 2.349 \\
+Linear mean, then Mat\'ern 5/2 on the rest & 2.243 & 1.957 & 2.220 \\
+Linear mean, then RBF on the rest & 2.267 & 2.034 & 2.248 \\
+Drag and lift together, Mat\'ern 5/2 & 2.458 & 1.869 & 2.412 \\
+Drag and lift together, RBF & 2.469 & 2.037 & 2.435 \\
+Average of the first four & 2.249 & 1.884 & 2.220 \\
+\textbf{Bag of 10, Mat\'ern 5/2} & \textbf{2.225} & \textbf{1.866} & \textbf{2.197} \\
+Bag of 10, RBF & 2.338 & 1.895 & 2.303 \\
+Design numbers + fingerprint, one length for the fingerprint & 2.261 & 1.795 & 2.224 \\
+Design numbers + fingerprint, one length for each of the 64 numbers & 2.337 & 1.874 & 2.300 \\
+\bottomrule
+\end{tabular}

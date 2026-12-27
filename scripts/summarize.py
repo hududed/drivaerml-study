@@ -262,6 +262,7 @@ def blind_by(pool, count, winners=5):
 
 def write_repeats(found):
     count = min(len(v["seeds"]) for v in found.values())
+    count = {5: "five"}.get(count, count)
     lines = ["# Each neural model trained five times (26 Dec 2026)", "",
              "Read time: about 1 minute.", "", "## The answer", ""]
     text = []
@@ -271,13 +272,17 @@ def write_repeats(found):
                     f"{c['pressure'][1]:.2f}) and a drag error of {c['same'][0]:.2f} counts (spread "
                     f"{c['same'][1]:.2f}) on the same points")
     lines += [f"**Over {count} trainings that differ only in their random seed, " + "; ".join(text)
-              + ". No run of either network beats the Gaussian process on drag.**"
+              + ". No run of either network passes its drag mark, the Gaussian process's 2.76 counts.**"
               if all(min(v["columns"]["same"]) >= 2.757 for v in found.values()) else
               f"**Over {count} trainings that differ only in their random seed, " + "; ".join(text)
               + ".**", "",
               "The spread is the standard deviation over the runs. The rule was committed in "
               "[PASS_MARKS.md](../PASS_MARKS.md) before the first repeat ran. The recorded pass or "
               "fail of the first run (seed 0) does not change.", ""]
+    if all(v["columns"]["same"][0] == min(v["columns"]["same"]) for v in found.values()):
+        lines += ["**The first run was a lucky one.** For both networks it has the lowest drag error on "
+                  "the same points of all the runs, so one training alone made them look slightly "
+                  "better than they are.", ""]
     for net, v in found.items():
         c = v["columns"]
         limit = 8.0 if net == "transolver" else 16.0

@@ -1,0 +1,25 @@
+2026-12-25 19:34:18 transolver seed 1: training, log $STUDY_ROOT/runs/transolver_full_seed1/train.log
+2026-12-25 21:18:40 transolver seed 1: scoring on the val cars
+2026-12-25 21:20:19 transolver seed 1: scoring on the test cars
+2026-12-25 21:22:42 meshgraphnet seed 1: training, log $STUDY_ROOT/runs/meshgraphnet_full_seed1/train.log
+2026-12-26 01:41:54 meshgraphnet seed 1: scoring on the val cars
+2026-12-26 01:52:31 meshgraphnet seed 1: scoring on the test cars
+2026-12-26 02:08:40 transolver seed 2: training, log $STUDY_ROOT/runs/transolver_full_seed2/train.log
+2026-12-26 03:53:45 transolver seed 2: scoring on the val cars
+2026-12-26 03:55:25 transolver seed 2: scoring on the test cars
+2026-12-26 03:57:48 meshgraphnet seed 2: training, log $STUDY_ROOT/runs/meshgraphnet_full_seed2/train.log
+2026-12-26 08:16:36 meshgraphnet seed 2: scoring on the val cars
+2026-12-26 08:27:13 meshgraphnet seed 2: scoring on the test cars
+2026-12-26 08:43:25 transolver seed 3: training, log $STUDY_ROOT/runs/transolver_full_seed3/train.log
+2026-12-26 10:27:19 transolver seed 3: scoring on the val cars
+2026-12-26 10:28:58 transolver seed 3: scoring on the test cars
+2026-12-26 10:31:22 meshgraphnet seed 3: training, log $STUDY_ROOT/runs/meshgraphnet_full_seed3/train.log
+2026-12-26 14:50:12 meshgraphnet seed 3: scoring on the val cars
+2026-12-26 15:00:50 meshgraphnet seed 3: scoring on the test cars
+2026-12-26 15:17:04 transolver seed 4: training, log $STUDY_ROOT/runs/transolver_full_seed4/train.log
+2026-12-26 17:02:04 transolver seed 4: scoring on the val cars
+2026-12-26 17:03:43 transolver seed 4: scoring on the test cars
+2026-12-26 17:06:08 meshgraphnet seed 4: training, log $STUDY_ROOT/runs/meshgraphnet_full_seed4/train.log
+2026-12-26 21:24:57 meshgraphnet seed 4: scoring on the val cars
+2026-12-26 21:35:37 meshgraphnet seed 4: scoring on the test cars
+2026-12-26 21:51:50 queue finished

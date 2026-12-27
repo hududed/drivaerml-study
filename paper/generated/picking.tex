@@ -1,0 +1,24 @@
+\begin{tabular}{llrlr}
+\toprule
+Pool (cars) & Picker & Median & 95\% range & Found by the mark \\
+\midrule
+DrivAerML (400) & Gaussian process, Expected Improvement & 14 & 12 to 16 & 199 of 200 \\
+ & Gaussian process, lowest predicted & 14 & 12 to 16 & 199 of 200 \\
+ & Straight-line fit, lowest predicted & 12 & 11 to 12 & 200 of 200 \\
+ & Random forest, lowest predicted & 15 & 14 to 16 & 189 of 200 \\
+ & Gaussian process on the shape fingerprint & 24 & 22 to 27 & 122 of 200 \\
+ & Blind picking, exact & 52 & -- & 32 in 100 \\
+\midrule
+AhmedML (399) & Gaussian process, Expected Improvement & 16 & 14 to 16 & 194 of 200 \\
+ & Gaussian process, lowest predicted & 16 & 15 to 17 & 190 of 200 \\
+ & Straight-line fit, lowest predicted & 11 & 11 to 12 & 200 of 200 \\
+ & Random forest, lowest predicted & 16 & 15 to 17 & 192 of 200 \\
+ & Blind picking, exact & 52 & -- & 32 in 100 \\
+\midrule
+WindsorML (276) & Gaussian process, Expected Improvement & 19 & 17 to 21 & 109 of 200 \\
+ & Gaussian process, lowest predicted & 19 & 17 to 21 & 103 of 200 \\
+ & Straight-line fit, lowest predicted & 19 & 17 to 21 & 111 of 200 \\
+ & Random forest, lowest predicted & 18 & 16 to 20 & 118 of 200 \\
+ & Blind picking, exact & 36 & -- & 32 in 100 \\
+\bottomrule
+\end{tabular}
