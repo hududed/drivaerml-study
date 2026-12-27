@@ -25,6 +25,9 @@ of the last two in paper/figures/ keep that licence too.
 Values from DrivAerML, AhmedML and WindsorML that are quoted in the result files,
 such as each car's published drag, also stay under those datasets' CC BY-SA 4.0.
 
+The Computers & Fluids version of the paper (the folder paper/cf/) is not licensed
+for reuse. All rights are reserved for now, because the journal may need its copyright.
+
 The TMLR template files paper/tmlr.sty and paper/tmlr.bst are under Apache 2.0
 (file paper/LICENSE-tmlr-style).
 

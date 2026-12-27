@@ -78,6 +78,15 @@ python3 scripts/figures.py --data-dir DATA --format pdf --out paper/figures
 bash scripts/paper_tmlr.sh
 ```
 
+To build the Computers & Fluids version, which has two charts of its own (`effects.py` needs the
+dataset tables, the rest only this repository):
+
+```sh
+STUDY_DATA=DATA python3 scripts/effects.py
+python3 scripts/figures_cf.py
+bash scripts/paper_cf.sh
+```
+
 ### The whole study
 
 The scripts keep data and runs in `$STUDY_ROOT` (default `~/drivaerml`). They
@@ -172,6 +181,7 @@ the same start command carries on from there.
 | `PASS_MARKS.md` | The marks each model must reach, written before training |
 | `results/` | Write-ups, scores, logs and figures |
 | `paper/` | LaTeX source of `paper_tmlr.pdf`; its tables and charts are drawn from `results/` |
+| `paper/cf/` | LaTeX source of the Computers & Fluids version |
 | `requirements.txt`, `requirements.lock` | Pinned packages (direct, and everything installed) |
 | `scripts/env.sh`, `setup.sh`, `sync.sh` | Study folder, Python environment, copy to another machine |
 | `scripts/fetch_cars.py` | Downloads the thinned surface files |
@@ -188,7 +198,8 @@ the same start command carries on from there.
 | `scripts/judge.py` | The only script that reads test cars; scores once and tabulates |
 | `scripts/summarize.py` | Turns the saved scores into tables |
 | `scripts/figures.py`, `render.py` | Draw the figures |
-| `scripts/paper.py`, `paper_tmlr.sh` | Make `paper.pdf` and `paper_tmlr.pdf` |
+| `scripts/effects.py`, `figures_cf.py` | What the simple fits learned, and the two charts of the Computers & Fluids version |
+| `scripts/paper.py`, `paper_tmlr.sh`, `paper_cf.sh` | Make the versions of the paper |
 | `scripts/drag_check.py`, `drag_full_mesh.py`, `gpu_step.py` | Day-one checks |
 
 ## Licences
@@ -198,7 +209,9 @@ the same start command carries on from there.
 - **The write-up, the two papers, the results and the charts** (`results/`, `paper/`,
   `paper.pdf`, `paper_tmlr.pdf` and `PASS_MARKS.md`): [CC BY 4.0](LICENSE-results),
   except the four pictures below.
-- **The journal's template** (`paper/tmlr.sty`, `paper/tmlr.bst`):
+- **The Computers & Fluids version** (`paper/cf/`): no licence yet. The journal may need its
+  copyright, so please do not reuse it.
+- **The TMLR template** (`paper/tmlr.sty`, `paper/tmlr.bst`):
   [Apache 2.0](paper/LICENSE-tmlr-style), from https://github.com/JmlrOrg/tmlr-style-file.
 - **Four pictures made from the datasets' own values** (Ashton et al., 2024):
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the licence of

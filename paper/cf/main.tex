@@ -1,0 +1,847 @@
+% The Computers & Fluids version of the study. Build it with scripts/paper_cf.sh.
+% The build defines \arxivcopy for the copy that goes to arXiv: the same text without
+% line numbers or the journal's footer.
+\ifdefined\arxivcopy
+  \documentclass[nopreprintline,3p,11pt]{elsarticle}
+\else
+  \documentclass[3p,11pt]{elsarticle}
+  \usepackage{lineno}
+\fi
+
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{url}
+\usepackage[hidelinks,breaklinks]{hyperref}
+
+\graphicspath{{figures/}{../figures/}}
+\input{../generated/numbers}
+\input{../generated/effects}
+\input{to_confirm}
+
+\newcommand{\cd}{C_D}
+\newcommand{\listname}[1]{\texttt{#1}}
+\biboptions{sort&compress}
+\hypersetup{pdfauthor={Hud Wahab}, pdftitle={Which car should we simulate next? Simple models on
+  design numbers against neural networks for car drag}}
+\journal{Computers \& Fluids}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Which car should we simulate next? Simple models on design numbers against neural networks for
+car drag}
+
+\author{Hud Wahab\corref{cor}}
+\ead{hud@multimodeai.com}
+\cortext[cor]{Corresponding author.}
+\address{Multimode AI LLC}
+
+\begin{abstract}
+Neural networks that read a car's surface are the usual way to learn aerodynamic drag from
+simulations. We ask how far the short list of design numbers that generated each car already goes, and
+whether it is enough to choose the next car to simulate. On the main official list of DrivAerML (400
+training and 50 test cars), a Gaussian process on 16 design numbers predicts drag to 2.76 counts (one
+count is 0.001 of the drag coefficient) after 16 seconds of fitting on a laptop. A quadratic fit does
+equally well in 0.01 seconds. The best of nine public leaderboard entries reaches 2.19 counts after 359
+hours of training. This result does not travel far. By marks written down before scoring, the Gaussian
+process is at most 0.5 counts behind the median leaderboard entry on three of six further DrivAerML
+lists, one of eight AhmedML lists and none of eight WindsorML lists, where drag follows the design
+numbers much less simply. With 11 training cars it fails. Choosing is easier than predicting. In a
+replay of finished simulations from 200 random starts, the same model finds one of the five lowest-drag
+cars after a median of 14, 16 and 19 cars on the three datasets, against 52, 52 and 36 for blind
+picking, and a straight-line fit has a median as low or lower. We suggest that studies on such car
+families show a fit on the design numbers beside their networks.
+\end{abstract}
+
+\begin{keyword}
+Vehicle aerodynamics \sep Drag prediction \sep Surrogate model \sep Gaussian process \sep
+Bayesian optimization \sep Neural network \sep DrivAerML
+\end{keyword}
+
+\end{frontmatter}
+
+\ifdefined\arxivcopy\else
+  \linenumbers
+\fi
+
+\section{Introduction}
+
+A detailed simulation of the air around one car is expensive. In DrivAerML, a public set of car
+simulations, a typical run took about 40 hours on 1,536 processor cores \citep{ashton2024drivaerml}.
+A model that learns from finished runs can help in two ways: it can predict the drag of a car that
+has not been simulated, and it can say which car is worth simulating next.
+
+Most recent work gives this job to large neural networks that read the car's surface and predict the
+air pressure and wall friction on it. Drag is then added up from those fields. Yet the cars in the
+public datasets are not arbitrary shapes. Each family comes from one template that was reshaped with
+a short list of design numbers, such as the length of the car or the slope of its rear window. Drag
+in such a family is a function of 8 to 16 numbers, and a plain regression on them is the obvious
+first thing to try. We found no earlier study on DrivAerML that reports one.
+
+The omission matters because weak baselines are a known problem in this field. In a review of
+machine learning for fluid equations, 79\% of the articles that claimed to beat a standard numerical
+method had compared with a weak one \citep{mcgreivy2024weak}. A regression on the design numbers is
+a different kind of baseline, but the lesson is the same: without it, a reader cannot tell how much
+of a network's accuracy comes from seeing the flow, and how much was already in the design table.
+
+This paper makes that comparison and follows it to where it breaks. Its contributions are:
+
+\begin{enumerate}
+\item \textbf{A cheap baseline beside a public leaderboard.} We score five simple models on all 24
+official lists of three public datasets, and compare them with every entry of a public leaderboard on
+the same test cars (Sections~\ref{sec:main} and~\ref{sec:lists}).
+\item \textbf{Where the baseline stops.} It is close to large networks on DrivAerML and well behind
+them on two datasets with simpler shapes. We relate this to how simply drag depends on the design
+numbers (Section~\ref{sec:why}).
+\item \textbf{A physical reading of the baseline.} We show which design numbers move drag, and how much
+of that is only the size of the car (Section~\ref{sec:learned}).
+\item \textbf{A test of usefulness, not only accuracy.} We replay the choice of the next car from 200
+random starts on three datasets, with four ways of choosing (Section~\ref{sec:picking}).
+\item \textbf{Two small neural networks, each trained five times,} with the spread between trainings
+(Section~\ref{sec:nets}).
+\item \textbf{A record of what did not work.} Marks were written down before the scores they
+judge, each model was scored once per list with one exception that we disclose, and one planned
+attempt to improve the baseline failed (Section~\ref{sec:try}).
+\end{enumerate}
+
+\subsection{Related work}
+
+\paragraph{Networks that predict the flow}
+Transolver groups surface points that behave alike, so that attention can handle a large mesh
+\citep{wu2024transolver}. GeoTransolver feeds the car's shape into every layer
+\citep{adams2025geotransolver}. AB-UPT and Transolver-3 are built to predict all of a simulation's
+cells \citep{alkin2025abupt, zhou2026transolver3}. MeshGraphNet passes messages between neighbouring
+points \citep{pfaff2021meshgraphnets}. Several groups have compared such networks on DrivAerML
+\citep{tangsali2025benchmarking, zang2026aeropartbench}. FluidsBench is a public leaderboard that
+publishes every entry's drag for every test car \citep{fluidsbench2026}, which makes our car-by-car
+comparison possible. Its entries include ISLA and GLOBE \citep{sharpe2026isla, sharpe2026globe}. The
+entrants ran their own models; the leaderboard did not run them again.
+
+\paragraph{Networks that predict drag alone}
+\citet{jia2026conformal} train a GeoTransolver to predict drag directly from 8,192 surface points and
+report 4.97 counts on the same 50 test cars. \citet{jing2026faster} report 1.01\% drag error after 17
+graphics-card hours on 399 training cars; our Gaussian process has 0.94\%.
+
+\paragraph{Simple models on design numbers}
+Fitting a Gaussian process, also called Kriging, to design numbers is common practice in the car
+industry \citep{jacob2022realtime}. How it compares with networks depends on the test. \citet{jacob2022realtime} found networks
+similar or worse when both learned from one family of shapes, and better once the networks learned
+from two. \citet{benjamin2024systematic} found networks clearly better: 95\% of their errors were
+under 24 counts, against 58 for the Gaussian process. On real development cars, which have no shared
+design numbers, networks are the natural choice, and two of them reach 2.3 and 3.8 counts
+\citep{jacob2025realworld}. The closest case on DrivAerML is a leaderboard entry, Stochos DIM-GP, in
+which a Gaussian process model reads the 16 design numbers and steers a network that draws the flow.
+In other fields too, simpler models have beaten deep networks on tables of numbers, tree-based ones above
+all \citep{grinsztajn2022tabular}.
+
+\paragraph{Choosing the next simulation}
+Letting a model propose the next design, simulating it and repeating is Bayesian optimization, and
+Expected Improvement is its classic rule \citep{jones1998ego}. \citet{janczuk2026roof} used it with a
+Gaussian process to cut the drag of a simplified vehicle by 6.5\% in 60 new simulations.
+\citet{durasov2024uncertainty} picked from a pool of 1,500 generated car shapes, where their graph
+network beat a Gaussian process. Our replay uses finished and far more detailed simulations.
+
+\paragraph{Learning from shapes alone}
+Two recent studies first train a network on shapes without any simulation, then on DrivAerML's flow
+data, and reach the same accuracy with about half as many simulations
+\citep{chlon2026areals, medrano2026gmp}. Our shape fingerprint (Section~\ref{sec:fingerprint}) is a
+far smaller version of that idea, used for picking.
+
+\section{Data}
+\label{sec:data}
+
+\begin{table}[t]
+\caption{The three datasets. Design numbers are the ones we use. The last column gives the cars in
+the official \listname{full} list. We leave out one AhmedML car (run 500) because its design numbers
+are not published, so that dataset has 399 training cars here. WindsorML's lists use 344 of its 355
+cars.}
+\label{tab:data}
+\begin{center}
+\footnotesize
+\begin{tabular}{llrrl}
+\toprule
+Dataset & Shape & Simulations & Design numbers & Train / validation / test \\
+\midrule
+DrivAerML & road car with a notchback rear & 484 & 16 & 400 / 34 / 50 \\
+AhmedML & plain car-like block (Ahmed body) & 500 & 8 & 399 / 50 / 50 \\
+WindsorML & simplified car (Windsor body) & 355 & 8 & 276 / 33 / 35 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+We use three public datasets by overlapping groups of authors (Table~\ref{tab:data}):
+DrivAerML \citep{ashton2024drivaerml}, AhmedML \citep{ashton2024ahmedml} and WindsorML
+\citep{ashton2024windsorml}. Each reshapes one template with a set of design numbers and solves the
+air flow around every shape. DrivAerML's 16 design numbers are
+listed in Table~\ref{tab:design}. WindsorML's eight are seven shape
+parameters and the frontal area.
+
+\paragraph{How accurate the simulations are}
+All three datasets resolve the larger eddies in time. DrivAerML and AhmedML model the flow near the
+walls with averaged equations (hybrid RANS-LES), and WindsorML uses a wall model. A DrivAerML run has
+about 160 million cells and was averaged until the 95\% confidence interval of drag was within
+$\pm 1.5$ counts. For the baseline car its drag is about 20 counts above the wind tunnel value, and its
+authors made no grid refinement study \citep{ashton2024drivaerml}. WindsorML's authors made one: the
+drag coefficient of their baseline shape was 0.31, 0.34 and 0.33 on 151, 275 and 468 million cells,
+against 0.33 in the experiment \citep{ashton2024windsorml}. AhmedML's authors report that their baseline
+case had not fully converged with refinement \citep{ashton2024ahmedml}. Every error in this paper is
+against simulated drag. An error of 2 or 3 counts therefore says how well a model copies the simulation,
+and not how well it would predict a wind tunnel.
+
+\paragraph{Drag}
+Drag is the backward force of the air on a moving car. The drag coefficient $\cd$ divides out air
+density, speed squared and a reference area. One \emph{count} is 0.001 of $\cd$. The 50 test cars of
+DrivAerML's main list run from 234 to 346 counts. All targets are the published coefficients with one
+fixed reference area per dataset, 2.17~m$^2$ for DrivAerML.
+
+\paragraph{Official lists}
+Each dataset publishes eight lists of training, validation and test cars. \listname{full} is the
+main one. \listname{medium}, \listname{scarce} and \listname{super\_scarce} keep the same test cars
+with fewer training cars, down to 11 (7 on WindsorML). \listname{geometry}, \listname{high\_drag},
+\listname{low\_drag} and a flow-based list hold out unusual cars.
+
+\paragraph{Surface data}
+The neural networks learn from a public copy of DrivAerML's surfaces that keeps one point in ten,
+about 880,000 points per car with position, surface direction, area, pressure and wall friction.
+Drag added up from these points differs from the published drag by 3.91 counts on average on the 50
+test cars. For this reason we give every network's drag error in two ways: against the drag of the
+same points, and against the published drag.
+
+\paragraph{Two warnings about the lists}
+First, DrivAerML's smaller training lists were not drawn at random. They were chosen to spread across
+drag, lift and geometry, and the 67-car list holds two of the five lowest-drag cars. We therefore
+never use them for picking. Second, 81 of the 97 cars in DrivAerML's \listname{geometry} test list
+are also in the \listname{full} training list. A model trained on
+\listname{full} must not be scored on them. We did not find this warning elsewhere.
+
+\section{Methods}
+
+\subsection{Simple models on the design numbers}
+
+\paragraph{Gaussian process}
+Our main baseline is a Gaussian process \citep{rasmussen2006gaussian} from the standardized design
+numbers $x$ to published drag. Its covariance is a Mat\'ern~5/2 kernel with one length scale
+$\ell_d$ per design number, plus noise:
+\begin{equation}
+k(x, x') = \sigma_f^2 \left(1 + \sqrt{5}\,r + \tfrac{5}{3} r^2\right) e^{-\sqrt{5}\,r}
++ \sigma_n^2\,\delta_{x x'},
+\qquad r^2 = \sum_{d} \frac{(x_d - x'_d)^2}{\ell_d^2}.
+\end{equation}
+The length scales and variances maximize the marginal likelihood on the training cars, with five
+starting points. The first design choice of the study was between this model and a random forest
+\citep{breiman2001forests}. On DrivAerML's 34 validation cars the Gaussian process had 1.79 counts of
+error and the forest 5.69, so the Gaussian process became ``the simple model''. Nothing else about it
+was tuned.
+
+\paragraph{Four more models}
+To see whether the result is special to the Gaussian process, we also score a straight-line fit
+(ordinary least squares), a quadratic fit (all numbers, squares and pairwise products, with a ridge
+penalty), the random forest (1,000 trees), and distance-weighted nearest neighbours. The ridge penalty
+and the number of neighbours are chosen by cross-validation inside each training list. All models use
+scikit-learn \citep{pedregosa2011scikit}.
+
+\subsection{Two neural networks on the surface}
+
+We train a Transolver (8 layers, width 256, 6.0 million weights) and a MeshGraphNet (10 layers, width
+128, 1.6 million weights) from the PhysicsNeMo library \citep{physicsnemo2023}. Both read the position
+and direction of sampled surface points and predict pressure and wall friction there. Each training
+step uses one car, with 16,384 points for Transolver and 8,192 for MeshGraphNet, whose points are
+linked to their 16 nearest neighbours. Training takes 100 passes with AdamW \citep{loshchilov2017adamw}.
+All settings were fixed in advance and are in \ref{app:settings}. These are small networks:
+one training takes 1.7 hours (Transolver) or 4.3 hours (MeshGraphNet) on one NVIDIA Jetson AGX Orin.
+We include them to see what modest hardware can reach, not to represent the best of their kind; the
+leaderboard does that.
+
+Each network is trained five times on the main list. The five trainings differ only in the random
+seed, which sets the starting weights, the order of the cars and the points drawn at each step.
+Pressure error is the relative $L_2$ error over a car's points, averaged over the test cars.
+
+\subsection{A shape fingerprint}
+\label{sec:fingerprint}
+
+Design numbers are not always known. As a fallback we train a small graph encoder on shapes only.
+It splits 2,048 surface points into 64 patches, hides 16 of them, and learns to recover the direction
+and spread of the hidden patches from the rest. This squeezes each car into 48 numbers, which we
+reduce to 16 by principal component analysis. The encoder never sees drag, pressure, friction or a
+test car.
+
+\subsection{The picking game}
+\label{sec:game}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{picking_game_steps.pdf}
+\end{center}
+\caption{One start of the picking game, with the numbers for DrivAerML. The pools of AhmedML and
+WindsorML have 399 and 276 cars. Drawn with Matplotlib by a script that an AI coding agent wrote
+(\aitool).}
+\label{fig:steps}
+\end{figure}
+
+The game replays finished simulations (Figure~\ref{fig:steps}). The pool is the \listname{full}
+training list, with drag hidden. The five lowest-drag cars are the winners. A start reveals 10 random
+cars. Then, in each round, the picker names 5 cars, their drag is revealed, and the model is fitted
+again. We count the cars revealed up to and including the first winner, and stop at 60.
+
+The main picker uses a Gaussian process and Expected Improvement \citep{jones1998ego}. With $y^*$ the
+lowest drag seen so far, and $\mu$ and $\sigma$ the model's prediction and its uncertainty,
+\begin{equation}
+\mathrm{EI}(x) = (y^* - \mu)\,\Phi(z) + \sigma\,\varphi(z), \qquad z = \frac{y^* - \mu}{\sigma},
+\end{equation}
+where $\Phi$ and $\varphi$ are the standard normal distribution and density. To name five cars at
+once, each named car is treated as if it had come out at $y^*$ before the next is chosen, the
+``constant liar'' of \citet{ginsbourger2010kriging}. Three other pickers take the five lowest
+predicted drags from the Gaussian process, the straight-line fit and the random forest, and ignore
+uncertainty.
+
+Blind picking is the yardstick, and it needs no simulation. Drawing without replacement from $N$ cars
+with 5 winners needs $(N+1)/6$ cars on average, 66.8 for $N = 400$, with a median of 52.
+
+We ran the game twice. The first version used 20 starts on DrivAerML and is in
+\ref{app:firstgame}. The main result uses 200 new starts on each dataset.
+
+\subsection{Rules written down in advance}
+\label{sec:rules}
+
+Marks and rules were committed to the project's version history before the scores they judge. This is
+our own dated record, not an independent registration. A single script reads the test cars, and it
+refuses to score the same model twice on a list. The marks are:
+
+\begin{itemize}
+\item \textbf{Networks, main list:} pressure error of at most 8.0\% for Transolver and under 16.0\%
+for MeshGraphNet, and a drag error on the same points below the Gaussian process's error on published
+drag. Each side is judged against the target it was built for. We give both errors throughout.
+\item \textbf{Gaussian process on the other lists:} an error at most 0.5 counts above the median
+leaderboard entry on the same list. This covers 22 of the 24 lists. We set no mark on DrivAerML's
+\listname{full} and \listname{geometry} lists, where the Gaussian process was already scored as the
+bar for the networks.
+\item \textbf{Picking game:} a median of at most 30 cars on DrivAerML and AhmedML, and of at most 20 on
+WindsorML, the same share of its smaller pool.
+\end{itemize}
+
+The leaderboard scores WindsorML entries against drag added up from the surface, which differs from
+the published drag by about 2.5 counts on average. We compare each entry with the target it was built
+for, which gives a lower median and so a harder mark for us.
+
+\paragraph{One list set was scored twice}
+WindsorML's summary table leaves out one of its seven shape parameters, a ratio of front to rear
+lengths that appears only in each simulation's own file. We found this after the first scores, while
+asking why the errors were so large. We then wrote down the correction, added the column and scored
+everything on WindsorML once more. The text uses the second scores, and
+Table~\ref{tab:lists} shows both. The Gaussian process misses all eight marks either way.
+
+\paragraph{Ranges}
+Ranges in brackets are 95\% ranges from redrawing the test cars, or the starts of the game, 10,000
+times. For a difference between two models we redraw the cars once for both. When a range includes
+zero we call the two models level.
+
+\subsection{Use of AI tools}
+\label{sec:aitools}
+
+\aimethods
+
+\section{Results}
+
+\subsection{The main list: cheap fits come close to large networks}
+\label{sec:main}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{training_cost_zoom.pdf}
+\end{center}
+\caption{Drag error against training time on DrivAerML's 50 main test cars, for the ten models with
+errors between 2 and 3 counts. Blue: this study. Grey: public leaderboard. The orange line is the best
+error for its cost (the Pareto front): no model that trains as fast or faster is more accurate. Times
+are the entrants' own, on different hardware, and show scale only. Three models lie above the chart:
+GLOBE (4.41) and the first trainings of our Transolver (5.05) and MeshGraphNet (13.09). Table~\ref{tab:cost} has every
+number.}
+\label{fig:cost}
+\end{figure}
+
+On the 50 test cars the Gaussian process has a mean error of 2.76 counts, and explains 98\% of the
+variance in drag. The quadratic fit has 2.75 (Table~\ref{tab:simple}). The difference is $-0.01$
+counts [$-0.39$, $+0.38$], so the two are level. A straight-line fit has 4.70. The random forest and
+nearest neighbours are clearly worse.
+
+The best leaderboard entry, an average of five large Transolvers, has 2.19 counts. Its lead over the
+Gaussian process is 0.57 counts [$+0.02$, $+1.20$], just clear of zero. The next four entries lead by about
+0.46 counts each, with ranges that reach zero. The remaining four entries have 2.72 to 4.41 counts.
+
+The costs differ far more than the errors (Figure~\ref{fig:cost}). The quadratic fit takes 0.01
+seconds and the Gaussian process 16 seconds, on a laptop. The best entry took 359 hours on graphics
+cards. Only three points are on the best-for-its-cost line: the quadratic fit, PhysicsX (2.29 counts,
+323 hours) and the five Transolvers. We do not divide accuracy by time, because such a ratio rewards a
+model for being fast even when it is wrong. The networks also give something the simple models cannot:
+the pressure on every part of the car.
+
+\begin{table}[t]
+\caption{Five simple models on the \listname{full} list of each dataset: mean absolute drag error in
+counts, and the share of the variance in drag they explain ($R^2$) on the test cars. The last column
+is the difference from the Gaussian process on DrivAerML, with its 95\% range.}
+\label{tab:simple}
+\begin{center}
+\footnotesize
+\input{../generated/simple_main}
+\end{center}
+\end{table}
+
+\subsection{What the fit has learned}
+\label{sec:learned}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{design_numbers.pdf}
+\end{center}
+\caption{DrivAerML's 16 design numbers. A: where each one acts, on a car outline of our own that is not
+one of the dataset's cars. The arrows show the place, not the exact change of shape. B: change in drag when a
+number rises by one standard deviation, from a straight-line fit on the 400 training cars. Filled: drag
+divided by one fixed area, the target of every model here, with its 95\% range. Open: drag divided by each
+car's own frontal area. Drawn with Matplotlib by a script that an AI coding agent wrote (\aitool).}
+\label{fig:design}
+\end{figure}
+
+A fit that predicts well should also make physical sense. We checked this on the 400 training cars alone.
+The check was not planned in advance. The design numbers hardly go together across these cars (the largest
+correlation is \eCorrelation{}), so the slopes of the straight-line fit can be read one at a time
+(Figure~\ref{fig:design}).
+
+Four of the 16 numbers do most of the work. One standard deviation of width changes drag by \eWidth{}
+counts, ride height by \eRide{}, height by \eHeight{} and rear overhang by \eRear{}. No other number moves
+it by more than about 3 counts. A slope near zero does not prove that a number has no effect, because a
+straight line misses effects that rise and then fall.
+
+Part of this is only size. The target divides every car's drag by the same area, so a car with a larger
+front has a higher coefficient even if the air flows around it in the same way. DrivAerML also publishes drag
+divided by each car's own frontal area. With that, the effect of width falls from \eWidth{} to \eWidthOwn{}
+counts and that of height from \eHeight{} to \eHeightOwn{}, while ride height (\eRideOwn{}) and rear overhang
+(\eRearOwn{}) stay close to where they were. Width and height act mostly through size, ride height and rear
+overhang through the flow. Pitching the nose up raises drag either way, as the dataset's authors also
+report \citep{ashton2024drivaerml}.
+
+Size does not explain the whole result. In a 10-fold check on the training cars, a straight line on frontal
+area alone explains \eAreaExplains{}\% of the variance in drag, and the Gaussian process on all 16 numbers
+\eGpExplains{}\%, with an error of \eGpError{} counts. When size is divided out, the spread of drag between
+cars falls from \eSpreadFixed{} to \eSpreadOwn{} counts, and the Gaussian process still explains
+\eGpOwnExplains{}\% of its variance, with an error of \eGpOwnError{} counts.
+
+\subsection{The small networks: pressure yes, drag no}
+\label{sec:nets}
+
+Over five trainings, Transolver has a mean pressure error of \nTrPressure{}\% with a standard deviation
+of \nTrPressureSd{}, and MeshGraphNet \nMgPressure{}\% with \nMgPressureSd{}. Every training of both
+networks passes its pressure mark.
+
+Neither passes its drag mark in any training. Transolver's drag error is \nTrSame{} $\pm$ \nTrSameSd{}
+counts on the same points and \nTrPublished{} $\pm$ \nTrPublishedSd{} against published drag;
+MeshGraphNet's is \nMgSame{} $\pm$ \nMgSameSd{} and \nMgPublished{} $\pm$ \nMgPublishedSd{}. The gap
+to the Gaussian process is therefore not bad luck with one seed: even the best training of each network,
+with \nTrSameBest{} and \nMgSameBest{} counts on the same points, stays above 2.76. For both networks
+that best training is the first one, which is our recorded result, so one training alone would have
+flattered them. Averaging the predictions of the five trainings, as several leaderboard entries do,
+helps a little and gives \nTrAverageSame{} and \nMgAverageSame{} counts on the same points. Every
+training is in Table~\ref{tab:repeats}.
+
+Part of the gap is the yardstick. On the same points, the Gaussian process has 5.23 counts, because
+it was fitted to a different target, and there Transolver is the closer model in all five trainings. The
+mark compares each model with its own target and stays a miss.
+
+The \listname{geometry} list holds out 97 unusual cars. Trained once on its own training list,
+Transolver's pressure error rises to 9.12\%, a miss, and MeshGraphNet's to 15.51\%, a pass. Their drag
+errors on the same points rise to 6.21 and 17.03 counts, above every one of their trainings on the main
+list. The Gaussian process stays at 2.99
+(Figure~\ref{fig:geometry}). These cars are unusual only in combination: 75 of the 97
+lie inside the range of the training cars on all 16 design numbers.
+
+\subsection{Twenty-four lists: the close result does not carry over}
+\label{sec:lists}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{lists_overview.pdf}
+\end{center}
+\caption{The Gaussian process on all 24 official lists, beside every leaderboard entry on the same
+list. Each row is one list with its number of training cars. On WindsorML we show the second scores.}
+\label{fig:lists}
+\end{figure}
+
+Figure~\ref{fig:lists} and Table~\ref{tab:lists} show all 24 lists. The Gaussian process meets its
+mark on 4 of the 22 lists that have one:
+
+\begin{itemize}
+\item \textbf{DrivAerML: 3 of 6.} It passes on \listname{medium}, \listname{scarce} and
+\listname{high\_drag}. With 67 training cars only one of eight entries is closer. It misses on
+\listname{low\_drag}, where every entry is closer, on \listname{rear\_separation}, and on
+\listname{super\_scarce}.
+\item \textbf{AhmedML: 1 of 8.} It passes on \listname{medium}, by 0.01 counts, and misses
+\listname{full} by 0.4 (9.54 against a mark of 9.12). On four lists it is last.
+\item \textbf{WindsorML: 0 of 8.} It is last on six lists. On \listname{full} it has 14.46 counts
+against a median of 10.12.
+\end{itemize}
+
+\paragraph{Very few cars}
+With 11 training cars and 16 design numbers, the Gaussian process has 35.91 counts on DrivAerML, more
+than the 30.3 counts by which drag itself varies between those test cars (one standard deviation). A
+straight-line fit has 14.19, just below the median entry of 15.01. This is not a ranking, because so much
+depends on which 11 cars are used. We checked this on the training cars alone, by drawing 11 of the 400 at
+random, fitting both models and scoring them on the rest, 100 times. This check was not planned in advance.
+The Gaussian process has a median error of 17.0 counts, but the middle 90\% of draws run from 9.2 to 31.6.
+The straight-line fit has 17.3, from 11.9 to 21.8, and is the closer model in 47 of the 100 draws. With 67
+cars the swing is far smaller, 3.3 to 4.9 counts for the Gaussian process, and it is the closer model every
+time. On AhmedML and WindsorML every simple model is poor at the smallest size.
+
+\subsection{Why the datasets differ}
+\label{sec:why}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{error_spread.pdf}
+\end{center}
+\caption{Error of two simple models on every car of the \listname{full} test list, one dot per car, spread
+sideways so that dots do not overlap. ``Explains'' is the share of the variance in drag, $R^2$.}
+\label{fig:spread}
+\end{figure}
+
+A straight-line fit measures how simply drag depends on the design numbers. On DrivAerML it already
+explains 96\% of the variance in drag, on AhmedML 76\%, and on WindsorML 32\%
+(Figure~\ref{fig:spread}).
+The Gaussian process explains 98\%, 92\% and 71\%. The order is the same as the order of its standing
+against the leaderboard.
+
+This does not mean the design numbers run out of information on the two other datasets. Each shape
+is generated from its numbers, so in principle they determine the drag. The difficulty is learning a
+more complicated function from a few hundred cars. One leaderboard entry supports this reading.
+Stochos DIM-GP reads the same design numbers, but its network is trained on the full flow of each car.
+It has 7.50 counts on AhmedML and 10.56 on WindsorML, where our Gaussian process has 9.54 and 14.46.
+On DrivAerML the two are level, at 2.80 and 2.76. The surface and air data seem to help most where drag
+is hard to read from the numbers alone. We have not tested this directly, and that entry differs from
+ours in other ways too.
+
+\subsection{Picking works on all three datasets, with almost any model}
+\label{sec:picking}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{picking_more.pdf}
+\end{center}
+\caption{The picking game from 200 random starts: the share of starts that have found one of the five
+lowest-drag cars, against the number of cars picked. The first 10 cars are random for every picker.}
+\label{fig:picking}
+\end{figure}
+
+\begin{table}[t]
+\caption{Cars picked before the first of the five lowest-drag cars is found, over 200 random starts.
+The last column counts the starts that find one within the mark: 30 cars, or 20 on WindsorML. Only the
+first picker has a mark, set on its median, and it passes on all three datasets.}
+\label{tab:picking}
+\begin{center}
+\footnotesize
+\input{../generated/picking}
+\end{center}
+\end{table}
+
+The Gaussian process with Expected Improvement needs a median of 14 cars on DrivAerML, 16 on AhmedML
+and 19 on WindsorML, ten of which are the random start (Figure~\ref{fig:picking},
+Table~\ref{tab:picking}). Blind picking needs 52, 52 and 36. All three marks are met. On WindsorML the
+range of the median, 17 to 21, includes the mark of 20, so that pass is narrow.
+
+Two results stand out. First, the plain choice of the lowest predicted drag does as well as Expected
+Improvement, so the model's uncertainty adds nothing we can measure here. Second, a straight-line fit
+has a median as low or lower on every dataset: 12, 11 and 19. On WindsorML it is slower from the harder
+starts, and has found a winner in 143 of 200 starts by 30 cars, against 167 for the Gaussian process.
+A model does not need to predict drag well to point towards the low end. On WindsorML the straight-line
+fit explains only 32\% of the variance in drag and still needs about half as many cars as blind picking.
+
+When the design numbers are unknown, the shape fingerprint needs a median of 24 cars on DrivAerML. That
+is less than half of blind picking and clearly more than the design numbers.
+
+\section{A planned attempt to improve the baseline, which failed}
+\label{sec:try}
+
+The gap of half a count to the best networks raises a question: can a better Gaussian process close it
+and still train in minutes? We wrote down ten variations and a rule for choosing one before scoring any
+of them. They cover a smoother kernel, a straight-line trend, learning drag and lift together, averages
+and bags of models, and adding the shape fingerprint. Each was scored on 434 cars it had not been
+fitted on: the 400 training cars by 10-fold cross-validation, and the 34 validation cars. The rule
+takes the lowest mean error, and the simpler model when two are within 0.02 counts.
+
+The winner was a bag of ten copies of the current model, each fitted on a random 80\% of the cars, with
+2.197 counts against 2.236 for the current model. We committed that choice and scored it once on the 50
+test cars. It has 2.84 counts, 0.08 worse than the current model [$-0.04$, $+0.21$]. The two are level,
+and nothing was gained. The baseline stays as it was.
+
+All eleven models lie between 2.20 and 2.44 counts (Table~\ref{tab:candidates}), so changing the form of
+the Gaussian process moves the error very little. The remaining half count may need more information
+about each car or more simulated cars. We tested neither.
+
+\section{Limitations}
+\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{One template at a time.} The simple models work only when every car comes from the same
+template and its design numbers are known. They say nothing about a shape from outside the family. The
+networks have no such limit in principle.
+\item \textbf{The design numbers are privileged.} They generated the shapes, so our baseline starts
+with a perfect description of each car in 8 or 16 numbers. A network must recover it from the surface. Our
+comparison shows what these benchmarks measure, not which method is better for real cars.
+\item \textbf{Drag only.} The simple models give no pressure or friction, which engineers need to see
+why a car has high drag.
+\item \textbf{Small test sets.} The main test lists have 50, 50 and 35 cars. Differences below about
+half a count on DrivAerML are not resolved. The leaderboard medians rest on 5 to 12 entries, and our
+margin of 0.5 counts is a choice; it is a stricter test on AhmedML and WindsorML, where errors are
+larger.
+\item \textbf{Repeated use of the main test cars.} Each model was scored once, but this study has now
+scored eight models on the same 50 cars, two of them five times. The quadratic fit's tie with the Gaussian process was found
+this way, with no mark set for it. We chose no model by its test score.
+\item \textbf{A second look at WindsorML.} Its test cars were scored twice, for the reason given in
+Section~\ref{sec:rules}.
+\item \textbf{Small networks.} Our two networks were trained on one point in ten and on modest hardware,
+with no tuning. They do not show the limits of neural models. The same Transolver design, larger,
+trained on full surfaces and averaged over five trainings, has less than half of our error. We repeated
+trainings only on the main list, so our \listname{geometry} results for networks rest on one training
+each.
+\item \textbf{A replay, not a design loop.} The picking game can only choose among cars that already
+exist. The datasets were sampled to cover their design ranges evenly, which helps every picker. A real loop would propose
+new shapes and simulate them. The game counts cars until the first of five winners; other goals could
+rank the pickers differently.
+\item \textbf{Training times are not like for like.} They come from the entrants, on different hardware,
+and leave out tuning. We read them as orders of magnitude.
+\item \textbf{Simulations, not measurements.} All drag values are simulated. Part of every error below 3
+counts on DrivAerML may be noise in the target, which has a statistical accuracy of $\pm 1.5$ counts. The
+distance between simulation and wind tunnel, about 20 counts for the baseline car, is far larger than any
+difference between the better models here.
+\end{itemize}
+
+\section{Conclusion}
+
+On DrivAerML, a regression on 16 design numbers predicts drag about half a count behind the best
+networks, at almost no cost. On AhmedML and WindsorML, where drag depends on the design numbers in
+a less simple way, the same regression falls well behind. So the baseline is worth reporting,
+and its standing on one dataset must not be assumed on another.
+
+For choosing the next simulation, the picture is steadier. On all three datasets a simple model finds
+one of the five best cars in a fraction of the simulations that blind picking needs, and a straight-line fit
+is often enough. Before training a network to screen a family of designs, we suggest first fitting a
+line and a Gaussian process to the design table. It takes seconds, and it shows what the network has to
+add. A model fitted to one family of shapes can still be wrong for a car outside it, so drag from such a
+model should be confirmed by simulation or measurement before a design decision rests on it.
+
+\section*{CRediT authorship contribution statement}
+
+\creditroles
+
+\section*{Declaration of competing interest}
+
+\competing
+
+\section*{Funding}
+
+\funding
+
+\section*{Data availability}
+
+The three datasets are public: DrivAerML \citep{ashton2024drivaerml}
+(\url{https://huggingface.co/datasets/neashton/drivaerml}), AhmedML \citep{ashton2024ahmedml}
+(\url{https://huggingface.co/datasets/neashton/ahmedml}) and WindsorML \citep{ashton2024windsorml}
+(\url{https://huggingface.co/datasets/neashton/windsorml}). The networks learned from a public copy of
+DrivAerML that keeps one surface point in ten
+(\url{https://huggingface.co/datasets/mistralai/DrivAerML_subsampled_10x}). The code, the
+marks, every score with its prediction for each car, and the scripts that draw each table and figure are at
+\url{https://github.com/hududed/drivaerml-study}. No figure in this paper reproduces a picture, a car shape
+or a list of drag values from the datasets.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+\aiuse
+
+\bibliographystyle{elsarticle-num-names}
+\bibliography{references_cf}
+
+\clearpage
+\appendix
+\counterwithin*{figure}{section}
+\counterwithin*{table}{section}
+
+\section{The 16 design numbers of DrivAerML}
+\label{app:design}
+
+Table~\ref{tab:design} lists the design numbers in the order used in Figure~\ref{fig:design}.
+
+\begin{table}[!ht]
+\caption{DrivAerML's design numbers. Values are changes from the baseline car, with the ranges given by
+\citet{ashton2024drivaerml}. In the dataset's own table the length goes up to $+249$ mm.}
+\label{tab:design}
+\begin{center}
+\footnotesize
+\begin{tabular}{llr}
+\toprule
+Design number & What it changes & Range \\
+\midrule
+Vehicle length & distance between the axles & $-150$ to $+200$ mm \\
+Vehicle width & overall width & $-100$ to $+100$ mm \\
+Vehicle height & overall height & $-100$ to $+100$ mm \\
+Front overhang & body ahead of the front axle & $-150$ to $+100$ mm \\
+Front planview & front outline seen from above & $-75$ to $+75$ mm \\
+Hood angle & slope of the bonnet & $-50$ to $+50$ mm \\
+Approach angle & underside angle at the front & $-40$ to $+30$ mm \\
+Windscreen angle & slope of the windscreen & $-150$ to $+150$ mm \\
+Greenhouse tapering & how much the cabin tapers & $-100$ to $+100$ mm \\
+Backlight angle & slope of the rear window & $-100$ to $+200$ mm \\
+Decklid height & height of the boot lid & $-50$ to $+50$ mm \\
+Rear-end tapering & how much the rear narrows & $-90$ to $+70$ mm \\
+Rear overhang & body behind the rear axle & $-150$ to $+100$ mm \\
+Rear diffuser angle & angle of the rear diffuser & $-50$ to $+50$ mm \\
+Ride height & height of the body above the road & $-50$ to $+50$ mm \\
+Pitch & nose-up or nose-down tilt & $-1$ to $+1$ degree \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\FloatBarrier
+\section{Settings}
+\label{app:settings}
+
+No setting was changed after a score. Any setting not listed is the default of PhysicsNeMo 2.3.0 or
+scikit-learn.
+
+\begin{table}[!ht]
+\caption{Settings of the models.}
+\label{tab:settings}
+\begin{center}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.35in}>{\raggedright\arraybackslash}p{4.8in}}
+\toprule
+Model & Settings \\
+\midrule
+Transolver & 8 layers, width 256; one car and 16,384 surface points per step; 100 passes over the
+training cars \\
+MeshGraphNet & 10 layers, width 128; one car and 8,192 points per step; each point linked to its 16
+nearest, with offsets divided by 0.1 m \\
+Both networks & mean squared error on standardized pressure and friction; AdamW, weight decay 0.05;
+learning rate rising to 0.001 over the first 5\% of steps, then falling by cosine to 1\% of that;
+gradient norm clipped at 1.0; 16-bit (bfloat16) \\
+Gaussian process & standardized inputs and target; Mat\'ern 5/2 with one length scale per input, a
+scale and white noise; 4 restarts beyond the first; seed 0 \\
+Quadratic fit & standardized terms; ridge penalty chosen from 17 values between $10^{-4}$ and $10^{4}$
+by leave-one-out cross-validation \\
+Nearest neighbours & weights inverse to distance; 1, 2, 3, 5, 7, 10 or 15 neighbours, chosen by 10-fold
+cross-validation (fewer folds on the smallest lists) \\
+Random forest & 1,000 trees; seed 0 \\
+Shape fingerprint & 2,048 points, 64 patches of 7 numbers each, linked to 8 neighbours; 3 graph layers,
+width 96; 48 numbers out; 100 passes over 434 training and validation shapes; about 4 minutes of
+training \\
+Picking game & 10 random cars, then 5 per round, up to 60; Gaussian process as above without restarts \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\FloatBarrier
+\section{All scores}
+\label{app:scores}
+
+Tables~\ref{tab:cost} to~\ref{tab:repeats} give the numbers behind Section~4.
+
+\begin{table}[!ht]
+\caption{Drag error on DrivAerML's 50 main test cars and training time, for every model in
+Figure~\ref{fig:cost} and the three above it. Hours are the entrants' own. For Transolver, GeoTransolver and GLOBE they count only the
+networks that predict the surface, which is where drag comes from. The two small networks of this study
+are shown by their first training; over five trainings their means are \nTrPublished{} and
+\nMgPublished{} counts.}
+\label{tab:cost}
+\begin{center}
+\footnotesize
+\input{../generated/cost}
+\end{center}
+\end{table}
+
+\begin{table}[!ht]
+\caption{The Gaussian process on all 24 lists. Errors are mean absolute drag errors in counts. The mark
+is 0.5 counts above the median leaderboard entry. ``First score'' is the WindsorML score before the
+missing design number was added. Place counts the Gaussian process among the entries. NVIDIA CANTO is
+not in the leaderboard's December 2026 release, so it is left out here.}
+\label{tab:lists}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\input{../generated/lists}
+\end{center}
+\end{table}
+
+\begin{table}[!ht]
+\caption{Five simple models on all 24 lists: mean absolute drag error in counts. The lowest in each row
+is bold. WindsorML shows the second scores.}
+\label{tab:allsimple}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5.6pt}
+\input{../generated/simple}
+\end{center}
+\end{table}
+
+\begin{table}[!ht]
+\caption{Each network trained five times on DrivAerML's main list and scored once per training on
+the 50 test cars. Drag errors are in counts. The spread is the standard deviation over the trainings.
+The last row of each block averages the trainings' predictions for each car before scoring.}
+\label{tab:repeats}
+\begin{center}
+\footnotesize
+\input{../generated/repeats}
+\end{center}
+\end{table}
+
+\begin{figure}[!ht]
+\begin{center}
+\includegraphics[width=\linewidth]{geometry_split.pdf}
+\end{center}
+\caption{The main list against the \listname{geometry} list, called out-of-range here. The Gaussian
+process is scored against published drag and the networks against the drag of their own points. The
+networks' bars show one training each.}
+\label{fig:geometry}
+\end{figure}
+
+\FloatBarrier
+\section{The ten variations of the Gaussian process}
+\label{app:candidates}
+
+\begin{table}[!ht]
+\caption{The planned attempt of Section~\ref{sec:try}: mean absolute drag error in counts on cars each
+model was not fitted on. No test car is used in this table.}
+\label{tab:candidates}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\input{../generated/candidates}
+\end{center}
+\end{table}
+
+On the smaller lists, also scored once, the chosen bag has 3.33 counts against 3.37 for the current model
+with 133 training cars, and 3.97 against 3.63 with 67. Neither gap is clear of chance.
+
+\FloatBarrier
+\section{The first picking game}
+\label{app:firstgame}
+
+The first version of the game used 20 starts on DrivAerML and the same rules. Its mark was a median of 30
+cars or fewer. Picking on the design numbers passed, with a median of 16 cars and all 20 starts done by
+30. Picking on the shape fingerprint missed, with a median of 35 and 9 of 20 starts done by 30
+(Figure~\ref{fig:firstgame}). The larger game was set up after this one, with new starts, and gives 14
+and 24. It ran on a newer scikit-learn (1.8.0 instead of 1.4.2), on which the first game gives 16 and 31.
+
+\begin{figure}[!ht]
+\begin{center}
+\includegraphics[width=0.92\linewidth]{picking_game.pdf}
+\end{center}
+\caption{The first picking game: cars picked before the first winner, one dot per start. Bar: median.
+Box: middle half of the starts. Open triangles: no winner by 60 cars. Blind picking is simulated here;
+its exact median is 52.}
+\label{fig:firstgame}
+\end{figure}
+
+\end{document}

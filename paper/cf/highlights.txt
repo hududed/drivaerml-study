@@ -1,0 +1,5 @@
+A fit on 16 design numbers predicts car drag nearly as well as large networks
+It fits in seconds on a laptop; the best network took 359 hours to train
+On two datasets with simpler car shapes, the same fit falls well behind
+Simple models find a low-drag car in 14 to 19 simulations, against 36 to 52 blind
+Width and height raise drag mostly through size, ride height through the flow
