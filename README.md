@@ -252,4 +252,6 @@ button. In text:
 > Wahab, H. (2026). *Which car should we simulate next? Surface-pressure models and
 > Bayesian car picking on DrivAerML.*
 
+Version 1.1 of the code and results is archived on Zenodo: https://doi.org/10.5281/zenodo.25694754
+
 Please cite the DrivAerML paper as well.
